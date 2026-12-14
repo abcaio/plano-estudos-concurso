@@ -147,7 +147,7 @@ function cal(){
  if(left===0)dt2+='<div class="fin">🎯 Dia da prova! Chegue cedo e leve documento e caneta.</div>';
  else if(left<0)dt2+='<div class="rr">Esta data é depois da prova.</div>';
  else{
-  dt2+=x.n.map(a=>`<div class="ti"><button class="ck ${S.done[a.k]?'on':''}" data-a="st" data-k="${a.k}">${S.done[a.k]?'✓':''}</button><span style="flex:1;color:${a.m.c}">${a.t}</span>${S.done[a.k]||left<=0||selDay<=today?'':`<button class="ch" data-a="pin" data-k="${a.k}" data-day="${today}">📌 estudar hoje</button>`}</div>`).join('');
+  dt2+=x.n.map(a=>`<div class="ti"><button class="ck ${S.done[a.k]?'on':''}" data-a="st" data-k="${a.k}">${S.done[a.k]?'✓':''}</button><span style="flex:1;color:${a.m.c}">${a.t}</span>${S.done[a.k]?'':(selDay===today&&diff(add(today,1),ex)>=1?`<button class="ch" data-a="pin" data-k="${a.k}" data-day="${add(today,1)}">adiar → amanhã</button>`:(selDay>today?`<button class="ch" data-a="pin" data-k="${a.k}" data-day="${today}">📌 estudar hoje</button>`:''))}</div>`).join('');
   const by={};x.r.forEach(r=>{(by[r.m.id]=by[r.m.id]||{m:r.m,l:[]}).l.push(`R${r.r+1} ${r.t}`)});
   Object.values(by).forEach(g=>{dt2+=`<div class="rr">↻ <b style="color:${g.m.c}">${g.m.n}</b>: ${g.l.join(' · ')}</div>`});
   if(left<=7)dt2+=`<div class="fin">🎯 ${F[left-1]}</div>`;
@@ -190,7 +190,11 @@ document.addEventListener('click',e=>{
  if(b.dataset.a==='mo'){const [y,m]=calM.split('-').map(Number),d=new Date(y,m-1+(+b.dataset.d),1);calM=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');cal();return}
  if(b.dataset.a==='tk'){S.tk=S.tk||{};if(S.tk[k])delete S.tk[k];else S.tk[k]=1;save();render();return}
  if(b.dataset.a==='reset'){S.pin={};save();render();return}
- if(b.dataset.a==='pin'){S.pin=S.pin||{};S.pin[k]=b.dataset.day;save();render();return}
+ if(b.dataset.a==='pin'){
+  const plan=model();
+  if(plan){S.pin=S.pin||{};Object.entries(plan.M).forEach(([day,entry])=>entry.n.forEach(item=>{if(!S.done[item.k]&&!Object.prototype.hasOwnProperty.call(S.pin,item.k))S.pin[item.k]=day}))}
+  S.pin=S.pin||{};S.pin[k]=b.dataset.day;save();render();return
+ }
  if(b.dataset.a==='sel'){selDay=b.dataset.day;cal();return}
  if(b.dataset.a==='st'){if(S.done[k])delete S.done[k];else S.done[k]={d:today,r:[0,0,0,0]}}
  else{const r=S.done[k].r,i=+b.dataset.i;r[i]=r[i]?0:today}
