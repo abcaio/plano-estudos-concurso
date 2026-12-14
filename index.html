@@ -44,6 +44,10 @@ summary{cursor:pointer;padding:14px 16px;list-style:none}summary::-webkit-detail
 .ti{display:flex;align-items:center;gap:8px}.ti .ck{width:18px;height:18px;border-radius:6px;font-size:11px}
 .rr{color:var(--mu);font-size:12.5px}
 .fin{font-weight:600}
+#brclock{font-variant-numeric:tabular-nums}
+.legend-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 14px;margin-top:8px}
+.legend-item{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--tx)}
+.legend-symbol{min-width:74px;white-space:nowrap}
 .mo{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));z-index:50}
 .mb{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:20px;padding:26px 22px 20px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .mb p{font-size:20px;font-weight:600;margin:10px 0 20px;line-height:1.35}
@@ -61,7 +65,7 @@ summary{cursor:pointer;padding:14px 16px;list-style:none}summary::-webkit-detail
 <p class="sub">Fiscal de Atividades Urbanas · Contagem</p>
 
 <div class="card grid">
- <div><div class="big" id="dias">–</div><div class="lbl">dias até a prova</div><div style="margin-top:6px"><input type="date" id="exam" aria-label="Data da prova"></div></div>
+ <div><div class="big" id="dias">–</div><div class="lbl">dias até a prova</div><div style="margin-top:6px"><input type="date" id="exam" aria-label="Data da prova"></div><div class="lbl" id="brclock" aria-live="off">Horário de Brasília: --:--:--</div></div>
  <div><div class="big" id="pct">0%</div><div class="lbl">conteúdo estudado</div></div>
  <div><div class="big" id="meta">–</div><div class="lbl" id="metal">tópicos novos por dia</div></div>
  <div><div class="big" id="rev">0</div><div class="lbl">revisões pendentes hoje</div></div>
@@ -75,6 +79,19 @@ summary{cursor:pointer;padding:14px 16px;list-style:none}summary::-webkit-detail
 
 <div class="card" id="mat"></div>
 <div class="card" style="padding:16px 0 4px"><h2 style="padding:0 16px">🗓️ Calendário de estudos</h2><div class="how" id="calnote" style="padding:0 16px 12px"></div><div id="cal"></div></div>
+<div class="card"><h2>Legenda dos símbolos</h2><div class="legend-grid">
+ <div class="legend-item"><b class="legend-symbol">● / ○</b><span>● conteúdo novo para estudar; ○ revisão programada.</span></div>
+ <div class="legend-item"><b class="legend-symbol">■</b><span>Cor da matéria: roxo = Conhecimentos Específicos; rosa = Língua Portuguesa; verde-azulado = Raciocínio Lógico.</span></div>
+ <div class="legend-item"><b class="legend-symbol">✓</b><span>Tópico, questão ou revisão concluída.</span></div>
+ <div class="legend-item"><b class="legend-symbol">R1–R4</b><span>Revisões espaçadas: +1, +3, +7 e +14 dias. Botão laranja indica revisão vencida.</span></div>
+ <div class="legend-item"><b class="legend-symbol">📝 / ✅</b><span>Simulado ou bloco de questões previsto / já concluído.</span></div>
+ <div class="legend-item"><b class="legend-symbol">🎯</b><span>Dia da prova; calendário laranja marca a última semana, reservada para revisão geral.</span></div>
+ <div class="legend-item"><b class="legend-symbol">📌</b><span>Agendar aquele tópico para estudar hoje.</span></div>
+ <div class="legend-item"><b class="legend-symbol">adiar → amanhã</b><span>Move só aquele tópico para amanhã; os demais dias ficam como estão.</span></div>
+ <div class="legend-item"><b class="legend-symbol">↺</b><span>Reorganizar o calendário e remover agendamentos manuais.</span></div>
+ <div class="legend-item"><b class="legend-symbol">📚 🔁 🗓️ 💾 💪</b><span>Plano de estudos, revisões de hoje, calendário, backup e mensagem de incentivo.</span></div>
+ <div class="legend-item"><b class="legend-symbol">🏁 / 😴</b><span>Simulado / descanso com leitura leve na véspera da prova.</span></div>
+</div></div>
 <div id="list"></div>
 
 <div class="card how">
@@ -100,7 +117,12 @@ const dt=s=>new Date(s+'T12:00:00');
 const add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
 const diff=(a,b)=>Math.round((dt(b)-dt(a))/864e5);
 const fmt=s=>s.slice(8)+'/'+s.slice(5,7);
-const today=iso(new Date());
+const brasiliaDate=date=>{
+ const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);
+ const value=type=>parts.find(part=>part.type===type).value;
+ return value('year')+'-'+value('month')+'-'+value('day')
+};
+let today=brasiliaDate(new Date());
 let S={exam:add(today,30),done:{}};
 try{const r=localStorage.getItem('plano-fiscal');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 const save=()=>{try{localStorage.setItem('plano-fiscal',JSON.stringify(S))}catch(e){}};
@@ -225,6 +247,16 @@ function pop(){
  o.querySelector('#pc').focus();
 }
 render();pop();
+const brClock=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+function syncBrasiliaTime(){
+ const now=new Date(),newToday=brasiliaDate(now);
+ $('#brclock').textContent='Horário de Brasília: '+brClock.format(now);
+ if(newToday!==today){today=newToday;calM=today.slice(0,7);selDay=today;render()}
+}
+syncBrasiliaTime();
+setInterval(syncBrasiliaTime,1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncBrasiliaTime()});
+window.addEventListener('focus',syncBrasiliaTime);
 </script>
 </body>
 </html>
