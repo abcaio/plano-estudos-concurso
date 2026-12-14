@@ -106,6 +106,7 @@ try{const r=localStorage.getItem('plano-fiscal');if(r)S=Object.assign(S,JSON.par
 const save=()=>{try{localStorage.setItem('plano-fiscal',JSON.stringify(S))}catch(e){}};
 if(!S.seeded){['esp-0','esp-1','por-1','por-4','por-5'].forEach(k=>{if(!S.done[k])S.done[k]={d:today,r:[0,0,0,0]}});S.seeded=1;save()}
 if(!S.p1){S.pin=S.pin||{};if(!S.done['rlg-1'])S.pin['rlg-1']=today;S.p1=1;save()}
+if(!S.p2){S.pin={};if(!S.done['rlg-1'])S.pin['rlg-1']=today;S.p2=1;save()}
 const open={};
 const F=['Véspera: só leitura leve dos resumos e descanso 😴','Revise seu caderno de erros e os pontos fracos','Simulado completo cronometrado (45 questões)','Específicos: leis ambientais, procedimentos e fiscalização','Raciocínio Lógico: refaça as questões que errou','Português: gramática e interpretação com questões','Específicos: leis urbanísticas (Plano Diretor, Posturas, Obras)'];
 const WD=['dom','seg','ter','qua','qui','sex','sáb'];
@@ -140,13 +141,13 @@ function cal(){
   const sm=(left>=1&&left!==3&&[0,6].includes(new Date(y,mo-1,d).getDay()))?(S.tk&&S.tk['s-'+day]?'<span>✅</span>':'<span>📝</span>'):'';
   const dots=x.n.map(a=>`<i class="${S.done[a.k]?'dn':''}" style="color:${a.m.c}"></i>`).join('')+x.r.map(a=>`<i class="r" style="color:${a.m.c}"></i>`).join('');
   h+=`<button class="${cls}" data-a="sel" data-day="${day}"><b>${d}${left===0?' 🎯':''}</b><span class="ds">${dots}</span>${sm}</button>`}
- h+='</div><div class="rr" style="padding:8px 16px">● estudar · ○ revisar · '+D.map(m=>`<span style="color:${m.c}">■ ${m.n}</span>`).join(' · ')+'</div>';
+ h+='</div><div class="rr" style="padding:8px 16px">● estudar · ○ revisar · '+D.map(m=>`<span style="color:${m.c}">■ ${m.n}</span>`).join(' · ')+' <button class="ch" data-a="reset" style="margin-left:6px">↺ Reorganizar calendário</button></div>';
  const x=o.M[selDay]||{n:[],r:[]},left=diff(selDay,ex);
  let dt2=`<div style="padding:4px 16px 12px;border-top:1px solid var(--bd)"><h2 style="margin:10px 0 8px;text-transform:capitalize">${WD[dt(selDay).getDay()]}, ${fmt(selDay)}${selDay===today?' (hoje)':''}</h2><div class="di">`;
  if(left===0)dt2+='<div class="fin">🎯 Dia da prova! Chegue cedo e leve documento e caneta.</div>';
  else if(left<0)dt2+='<div class="rr">Esta data é depois da prova.</div>';
  else{
-  dt2+=x.n.map(a=>`<div class="ti"><button class="ck ${S.done[a.k]?'on':''}" data-a="st" data-k="${a.k}">${S.done[a.k]?'✓':''}</button><span style="flex:1;color:${a.m.c}">${a.t}</span>${S.done[a.k]||left<0?'':(selDay===today?`<button class="ch" data-a="pin" data-k="${a.k}" data-day="${add(today,1)}">adiar → amanhã</button>`:(selDay>today?`<button class="ch" data-a="pin" data-k="${a.k}" data-day="${today}">📌 estudar hoje</button>`:''))}</div>`).join('');
+  dt2+=x.n.map(a=>`<div class="ti"><button class="ck ${S.done[a.k]?'on':''}" data-a="st" data-k="${a.k}">${S.done[a.k]?'✓':''}</button><span style="flex:1;color:${a.m.c}">${a.t}</span>${S.done[a.k]||left<=0||selDay<=today?'':`<button class="ch" data-a="pin" data-k="${a.k}" data-day="${today}">📌 estudar hoje</button>`}</div>`).join('');
   const by={};x.r.forEach(r=>{(by[r.m.id]=by[r.m.id]||{m:r.m,l:[]}).l.push(`R${r.r+1} ${r.t}`)});
   Object.values(by).forEach(g=>{dt2+=`<div class="rr">↻ <b style="color:${g.m.c}">${g.m.n}</b>: ${g.l.join(' · ')}</div>`});
   if(left<=7)dt2+=`<div class="fin">🎯 ${F[left-1]}</div>`;
@@ -188,6 +189,7 @@ document.addEventListener('click',e=>{
  const k=b.dataset.k;
  if(b.dataset.a==='mo'){const [y,m]=calM.split('-').map(Number),d=new Date(y,m-1+(+b.dataset.d),1);calM=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');cal();return}
  if(b.dataset.a==='tk'){S.tk=S.tk||{};if(S.tk[k])delete S.tk[k];else S.tk[k]=1;save();render();return}
+ if(b.dataset.a==='reset'){S.pin={};save();render();return}
  if(b.dataset.a==='pin'){S.pin=S.pin||{};S.pin[k]=b.dataset.day;save();render();return}
  if(b.dataset.a==='sel'){selDay=b.dataset.day;cal();return}
  if(b.dataset.a==='st'){if(S.done[k])delete S.done[k];else S.done[k]={d:today,r:[0,0,0,0]}}
