@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Plano de Estudos – Fiscal de Atividades Urbanas</title>
+<meta name="claude:search" content="Plano de estudos interativo para concurso público de Fiscal de Atividades Urbanas. Checklist por matéria com revisões espaçadas automáticas, contagem regressiva e progresso. Parecido com um tracker de estudos ou app de flashcards.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1d1d1f;--mu:#6b6b72;--bd:#e4e2da;--ac:#4f46e5;--ok:#16a34a;--due:#f59e0b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121214;--card:#1c1c20;--tx:#f0f0f2;--mu:#9a9aa4;--bd:#2c2c33;--ac:#818cf8;--ok:#4ade80;--due:#fbbf24}}
+:root[data-theme="dark"]{--bg:#121214;--card:#1c1c20;--tx:#f0f0f2;--mu:#9a9aa4;--bd:#2c2c33;--ac:#818cf8;--ok:#4ade80;--due:#fbbf24}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}
+.sub{color:var(--mu);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.big{font-size:30px;font-weight:700;line-height:1}.lbl{color:var(--mu);font-size:12px;margin-top:4px}
+input[type=date]{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:4px 8px}
+.bar{height:8px;background:var(--bd);border-radius:99px;overflow:hidden;margin:8px 0 2px}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .3s}
+details{background:var(--card);border:1px solid var(--bd);border-radius:16px;margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;padding:14px 16px;list-style:none}summary::-webkit-details-marker{display:none}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--bd);color:var(--mu)}
+.t{display:flex;align-items:center;gap:10px;padding:9px 16px;border-top:1px solid var(--bd)}
+.t span.n{flex:1}.t.dn span.n{color:var(--mu)}
+.ck{width:22px;height:22px;border-radius:7px;border:2px solid var(--bd);background:none;cursor:pointer;flex:none;color:#fff;font-size:13px;line-height:1}
+.ck.on{background:var(--ok);border-color:var(--ok)}
+.rv{display:flex;gap:4px}
+.ch{font:600 11px system-ui;padding:3px 7px;border-radius:7px;border:1px solid var(--bd);background:none;color:var(--mu);cursor:pointer}
+.ch:disabled{opacity:.45;cursor:default}
+.ch.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.ch.due{border-color:var(--due);color:var(--due);box-shadow:0 0 0 2px color-mix(in srgb,var(--due) 25%,transparent)}
+.rl{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--bd)}
+.rl:first-of-type{border-top:0}
+.how{color:var(--mu);font-size:13px}
+.dy{display:flex;gap:12px;padding:10px 16px;border-top:1px solid var(--bd)}
+.dy.tdy{background:color-mix(in srgb,var(--ac) 10%,transparent)}
+.dd{width:52px;flex:none;font-size:12px;color:var(--mu);line-height:1.3}.dd b{color:var(--tx);font-size:13px;text-transform:uppercase}
+.di{flex:1;display:flex;flex-direction:column;gap:4px;font-size:13.5px}
+.ti{display:flex;align-items:center;gap:8px}.ti .ck{width:18px;height:18px;border-radius:6px;font-size:11px}
+.rr{color:var(--mu);font-size:12.5px}
+.fin{font-weight:600}
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));z-index:50}
+.mb{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:20px;padding:26px 22px 20px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.mb p{font-size:20px;font-weight:600;margin:10px 0 20px;line-height:1.35}
+.mr{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.bt{font:inherit;font-size:14px;padding:9px 14px;border-radius:10px;border:1px solid var(--bd);background:none;color:var(--tx);cursor:pointer}.bt.p{background:var(--ac);border-color:var(--ac);color:#fff}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:0 12px}.cw{font-size:11px;color:var(--mu);text-align:center;text-transform:uppercase}
+.cd{min-height:62px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);padding:5px;text-align:left;cursor:pointer;font:inherit;font-size:12px;display:flex;flex-direction:column;gap:4px;overflow:hidden;min-width:0}
+.cd.off{opacity:.4}.cd.td{border-color:var(--ac)}.cd.sel{box-shadow:0 0 0 2px var(--ac)}.cd.fn{background:color-mix(in srgb,var(--due) 14%,var(--card))}.cd.ex{background:var(--ac);color:#fff}
+.ds{display:flex;flex-wrap:wrap;gap:3px}.ds i{width:8px;height:8px;border-radius:50%;background:currentColor}.ds i.r{background:none;border:2px solid currentColor}.ds i.dn{opacity:.35}
+</style>
+</head>
+<body>
+<main>
+<h1>Plano de Estudos 📚</h1>
+<p class="sub">Fiscal de Atividades Urbanas · Contagem</p>
+
+<div class="card grid">
+ <div><div class="big" id="dias">–</div><div class="lbl">dias até a prova</div><div style="margin-top:6px"><input type="date" id="exam" aria-label="Data da prova"></div></div>
+ <div><div class="big" id="pct">0%</div><div class="lbl">conteúdo estudado</div></div>
+ <div><div class="big" id="meta">–</div><div class="lbl" id="metal">tópicos novos por dia</div></div>
+ <div><div class="big" id="rev">0</div><div class="lbl">revisões pendentes hoje</div></div>
+ <div><div class="big" id="qs">0</div><div class="lbl">questões resolvidas</div></div>
+</div>
+
+<div class="card">
+ <h2>🔁 Revisões de hoje</h2>
+ <div id="today"></div>
+</div>
+
+<div class="card" id="mat"></div>
+<div class="card" style="padding:16px 0 4px"><h2 style="padding:0 16px">🗓️ Calendário de estudos</h2><div class="how" id="calnote" style="padding:0 16px 12px"></div><div id="cal"></div></div>
+<div id="list"></div>
+
+<div class="card how">
+ <h2>💾 Backup do progresso</h2>
+ Seu progresso fica salvo no navegador do aparelho. Para levar para outro computador ou rede, exporte o backup e importe lá. <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="ch" id="bk">Exportar progresso</button><label class="ch" style="cursor:pointer">Importar progresso<input type="file" id="im" accept=".json" hidden></label></div>
+</div>
+
+<div class="card how">
+ <h2>Como funciona</h2>
+ Marque o quadrado ✓ quando terminar de estudar um tópico. Ele agenda 4 revisões: <b>R1 (+1 dia), R2 (+3), R3 (+7) e R4 (+14)</b>. Quando uma revisão vence, o botão fica laranja e aparece em “Revisões de hoje”. Revise com questões e resumos, depois clique para marcar. A meta diária considera terminar o conteúdo novo 7 dias antes da prova, deixando a última semana só para revisão e simulados. Seu progresso fica salvo neste navegador.
+</div>
+</main>
+<script>
+const IV=[1,3,7,14];
+const D=[
+{id:'esp',n:'Conhecimentos Específicos',q:20,p:3,c:'#4f46e5',t:['Estatuto da Cidade – Lei 10.257/2001','Parcelamento do Solo – Lei 6.766/1979','Plano Diretor – LC 362/2023','Decretos 1.830 e 1.837/2026','Código de Posturas – LC 394/2025','Decreto 1.834/2026','Código de Obras – LC 396/2025','Regularização de Edificações – LC 393/2025','Desenvolvimento sustentável e planejamento urbano','Uso e ocupação do solo e zoneamento','Licenciamento de obras e atividades','Procedimentos administrativos (obras e loteamentos)','Calçamentos e logradouros públicos','Atendimento e orientação ao cidadão','Organização e tramitação de documentos','Fiscalização e controle administrativo','Vistorias, diligências e relatórios','Georreferenciamento e registro imobiliário','Meio ambiente – PNMA Lei 6.938/1981','Lei 9.605/1998 (crimes ambientais)','Política Municipal do Meio Ambiente – Lei 3.789/2003']},
+{id:'por',n:'Língua Portuguesa',q:10,p:2,c:'#db2777',t:['Compreensão e interpretação de textos','Gêneros e tipos textuais','Significação das palavras','Figuras de sintaxe e de linguagem','Coesão e coerência','Operadores sequenciais e expressões referenciais','Classes e formação de palavras','Verbos','Concordância verbal e nominal','Regência verbal e nominal','Crase','Colocação pronominal','Sintaxe da oração e do período','Acentuação gráfica','Ortografia','Pontuação','Variação linguística']},
+{id:'rlg',n:'Raciocínio Lógico',q:5,p:2,c:'#0d9488',t:['Conjuntos numéricos e operações','Múltiplos, divisores, MDC e MMC','Razões e proporções','Regra de três simples e composta','Porcentagem','Grandezas e medidas','Equações e sistemas do 1º grau','Função do 1º grau','Média aritmética simples e ponderada','Proposições e conectivos lógicos','Tabelas-verdade','Negação, equivalências e implicações','Argumentação lógica','Diagramas lógicos e teoria dos conjuntos','Sequências lógicas','Associação, verdades e mentiras','Análise combinatória','Probabilidade']}
+];
+const $=s=>document.querySelector(s);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dt=s=>new Date(s+'T12:00:00');
+const add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
+const diff=(a,b)=>Math.round((dt(b)-dt(a))/864e5);
+const fmt=s=>s.slice(8)+'/'+s.slice(5,7);
+const today=iso(new Date());
+let S={exam:add(today,30),done:{}};
+try{const r=localStorage.getItem('plano-fiscal');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem('plano-fiscal',JSON.stringify(S))}catch(e){}};
+if(!S.seeded){['esp-0','esp-1','por-1','por-4','por-5'].forEach(k=>{if(!S.done[k])S.done[k]={d:today,r:[0,0,0,0]}});S.seeded=1;save()}
+if(!S.p1){S.pin=S.pin||{};if(!S.done['rlg-1'])S.pin['rlg-1']=today;S.p1=1;save()}
+const open={};
+const F=['Véspera: só leitura leve dos resumos e descanso 😴','Revise seu caderno de erros e os pontos fracos','Simulado completo cronometrado (45 questões)','Específicos: leis ambientais, procedimentos e fiscalização','Raciocínio Lógico: refaça as questões que errou','Português: gramática e interpretação com questões','Específicos: leis urbanísticas (Plano Diretor, Posturas, Obras)'];
+const WD=['dom','seg','ter','qua','qui','sex','sáb'];
+let calM=today.slice(0,7),selDay=today;
+function model(){
+ const ex=S.exam,days=diff(today,ex),M={};
+ if(days<1)return null;
+ const g=d=>M[d]=M[d]||{n:[],r:[]};
+ const W=Math.max(1,days-7),q=[];
+ D.forEach(m=>m.t.forEach((t,i)=>{const k=m.id+'-'+i,e=S.done[k];
+  if(!e){const pn=S.pin&&S.pin[k];
+   if(pn){const pd=pn<today?today:pn;if(diff(pd,ex)>=1){g(pd).n.push({k,t,m});IV.forEach((v,r)=>{const dd=add(pd,v);if(diff(dd,ex)>=1)g(dd).r.push({t,m,r})})}return}
+   q.push({k,t,m,key:((i+.5)/m.t.length)*(m.id==='esp'?.85:1)});return}
+  g(e.d).n.push({k,t,m});
+  IV.forEach((v,r)=>{if(e.r[r])return;let dd=add(e.d,v);if(dd<today)dd=today;if(diff(dd,ex)>=1)g(dd).r.push({t,m,r})})}));
+ q.sort((a,b)=>a.key-b.key);
+ q.forEach((x,j)=>{const day=add(today,Math.floor(j*W/q.length));g(day).n.push(x);
+  IV.forEach((v,r)=>{const dd=add(day,v);if(diff(dd,ex)>=1)g(dd).r.push({t:x.t,m:x.m,r})})});
+ return {M,days,W,nq:q.length};
+}
+function cal(){
+ const o=model(),ex=S.exam;
+ if(!o){$('#cal').innerHTML='<div class="how" style="padding:0 16px 12px">Defina uma data de prova futura.</div>';$('#calnote').textContent='';return}
+ $('#calnote').textContent=o.nq?`${o.nq} tópicos novos em ${o.W} dias (cerca de ${(o.nq/o.W).toFixed(1)} por dia), intercalando as matérias e priorizando Específicos. Toque em um dia para ver os detalhes. Os últimos 7 dias (fundo laranja) são só de revisão geral. O calendário se reajusta sozinho se você adiantar ou atrasar.`:'Todo o conteúdo novo foi estudado. Foque nas revisões e nos simulados!';
+ const [y,mo]=calM.split('-').map(Number),first=new Date(y,mo-1,1),nd=new Date(y,mo,0).getDate();
+ const title=first.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+ let h=`<div class="sh" style="padding:0 16px 8px"><button class="ch" data-a="mo" data-d="-1">‹ anterior</button><b style="text-transform:capitalize">${title}</b><button class="ch" data-a="mo" data-d="1">próximo ›</button></div><div class="cg">`+WD.map(w=>`<div class="cw">${w}</div>`).join('');
+ for(let i=0;i<first.getDay();i++)h+='<div></div>';
+ for(let d=1;d<=nd;d++){
+  const day=calM+'-'+String(d).padStart(2,'0'),x=o.M[day]||{n:[],r:[]},left=diff(day,ex);
+  const cls=['cd',day<today&&!x.n.length||left<0?'off':'',day===today?'td':'',day===selDay?'sel':'',left>=1&&left<=7?'fn':'',left===0?'ex':''].join(' ');
+  const sm=(left>=1&&left!==3&&[0,6].includes(new Date(y,mo-1,d).getDay()))?(S.tk&&S.tk['s-'+day]?'<span>✅</span>':'<span>📝</span>'):'';
+  const dots=x.n.map(a=>`<i class="${S.done[a.k]?'dn':''}" style="color:${a.m.c}"></i>`).join('')+x.r.map(a=>`<i class="r" style="color:${a.m.c}"></i>`).join('');
+  h+=`<button class="${cls}" data-a="sel" data-day="${day}"><b>${d}${left===0?' 🎯':''}</b><span class="ds">${dots}</span>${sm}</button>`}
+ h+='</div><div class="rr" style="padding:8px 16px">● estudar · ○ revisar · '+D.map(m=>`<span style="color:${m.c}">■ ${m.n}</span>`).join(' · ')+'</div>';
+ const x=o.M[selDay]||{n:[],r:[]},left=diff(selDay,ex);
+ let dt2=`<div style="padding:4px 16px 12px;border-top:1px solid var(--bd)"><h2 style="margin:10px 0 8px;text-transform:capitalize">${WD[dt(selDay).getDay()]}, ${fmt(selDay)}${selDay===today?' (hoje)':''}</h2><div class="di">`;
+ if(left===0)dt2+='<div class="fin">🎯 Dia da prova! Chegue cedo e leve documento e caneta.</div>';
+ else if(left<0)dt2+='<div class="rr">Esta data é depois da prova.</div>';
+ else{
+  dt2+=x.n.map(a=>`<div class="ti"><button class="ck ${S.done[a.k]?'on':''}" data-a="st" data-k="${a.k}">${S.done[a.k]?'✓':''}</button><span style="flex:1;color:${a.m.c}">${a.t}</span>${S.done[a.k]||left<0?'':(selDay===today?`<button class="ch" data-a="pin" data-k="${a.k}" data-day="${add(today,1)}">adiar → amanhã</button>`:(selDay>today?`<button class="ch" data-a="pin" data-k="${a.k}" data-day="${today}">📌 estudar hoje</button>`:''))}</div>`).join('');
+  const by={};x.r.forEach(r=>{(by[r.m.id]=by[r.m.id]||{m:r.m,l:[]}).l.push(`R${r.r+1} ${r.t}`)});
+  Object.values(by).forEach(g=>{dt2+=`<div class="rr">↻ <b style="color:${g.m.c}">${g.m.n}</b>: ${g.l.join(' · ')}</div>`});
+  if(left<=7)dt2+=`<div class="fin">🎯 ${F[left-1]}</div>`;
+  if(!x.n.length&&!x.r.length&&left>7)dt2+='<div class="rr">Dia livre: consolide resumos e releia seu caderno de erros.</div>';
+  const we=[0,6].includes(dt(selDay).getDay()),tk=(id,txt)=>`<div class="ti" style="margin-top:4px"><button class="ck ${S.tk&&S.tk[id]?'on':''}" data-a="tk" data-k="${id}">${S.tk&&S.tk[id]?'✓':''}</button><span>${txt}</span></div>`;
+  if(left!==3)dt2+='<div style="border-top:1px dashed var(--bd);margin-top:6px;padding-top:6px;font-size:12px;color:var(--mu)">Para fechar o dia</div>'+(we?'':tk('q-'+selDay,'📝 <b>20 questões</b>, priorizando os tópicos de hoje'));
+  if(we&&left!==3)dt2+=tk('s-'+selDay,'🏁 <b>Simulado com provas anteriores</b>: 20 de Específicos, 10 de Português e 5 de Raciocínio Lógico, cronometrado')}
+ $('#cal').innerHTML=h+dt2+'</div></div>';
+}
+function render(){
+ let tot=0,dn=0,due=[],mats='';
+ D.forEach(m=>{m.k=m.t.map((_,i)=>m.id+'-'+i)});
+ const html=D.map(m=>{
+  const d=m.k.filter(k=>S.done[k]).length;tot+=m.t.length;dn+=d;
+  const pc=Math.round(d/m.t.length*100);
+  mats+=`<div style="margin-bottom:10px"><div class="sh"><b>${m.n}</b><span class="tag">${m.q} questões · peso ${m.p}</span></div><div class="bar"><i style="width:${pc}%;background:${m.c}"></i></div><div class="lbl">${d}/${m.t.length} tópicos · ${pc}%</div></div>`;
+  const rows=m.t.map((t,i)=>{
+   const k=m.k[i],e=S.done[k];let ch='';
+   if(e)ch=IV.map((v,j)=>{const dd=add(e.d,v);const ok=e.r[j];const st=ok?'ok':(today>=dd?'due':'');
+    if(st==='due')due.push({k,j,t,m:m.n,dd});
+    return `<button class="ch ${st}" ${(!ok&&today<dd)?'disabled':''} data-a="rev" data-k="${k}" data-i="${j}" title="${fmt(dd)}">R${j+1}${ok?' ✓':''}</button>`}).join('');
+   return `<div class="t ${e?'dn':''}"><button class="ck ${e?'on':''}" data-a="st" data-k="${k}" aria-label="Estudado">${e?'✓':''}</button><span class="n">${t}</span><span class="rv">${ch}</span></div>`}).join('');
+  return `<details data-id="${m.id}" ${open[m.id]!==false?'open':''}><summary><div class="sh"><b style="color:${m.c}">${m.n}</b><span class="tag">${d}/${m.t.length}</span></div></summary>${rows}</details>`}).join('');
+ $('#list').innerHTML=html;$('#mat').innerHTML='<h2>Progresso por matéria</h2>'+mats;
+ due.sort((a,b)=>a.dd<b.dd?-1:1);
+ $('#today').innerHTML=due.length?due.map(x=>`<div class="rl"><div><b>${x.t}</b><div class="lbl">${x.m} · R${x.j+1} · venceu ${fmt(x.dd)}</div></div><button class="ch due" data-a="rev" data-k="${x.k}" data-i="${x.j}">Feito ✓</button></div>`).join(''):'<div class="how">Nada pendente. Avance no conteúdo novo 💪</div>';
+ const days=diff(today,S.exam);
+ $('#dias').textContent=days>=0?days:'—';
+ $('#pct').textContent=Math.round(dn/tot*100)+'%';
+ $('#rev').textContent=due.length;
+ $('#qs').textContent=Object.keys(S.tk||{}).reduce((a,k)=>a+(k[0]==='q'?20:35),0);
+ const left=Math.max(1,days-7),rem=tot-dn;
+ $('#meta').textContent=rem?Math.ceil(rem/left):'✓';
+ $('#metal').textContent=rem?'tópicos novos por dia':'conteúdo concluído!';
+ $('#exam').value=S.exam;cal();
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;
+ const k=b.dataset.k;
+ if(b.dataset.a==='mo'){const [y,m]=calM.split('-').map(Number),d=new Date(y,m-1+(+b.dataset.d),1);calM=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');cal();return}
+ if(b.dataset.a==='tk'){S.tk=S.tk||{};if(S.tk[k])delete S.tk[k];else S.tk[k]=1;save();render();return}
+ if(b.dataset.a==='pin'){S.pin=S.pin||{};S.pin[k]=b.dataset.day;save();render();return}
+ if(b.dataset.a==='sel'){selDay=b.dataset.day;cal();return}
+ if(b.dataset.a==='st'){if(S.done[k])delete S.done[k];else S.done[k]={d:today,r:[0,0,0,0]}}
+ else{const r=S.done[k].r,i=+b.dataset.i;r[i]=r[i]?0:today}
+ save();render();
+});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.id)open[d.dataset.id]=d.open},true);
+$('#exam').addEventListener('change',e=>{if(e.target.value){S.exam=e.target.value;save();render()}});
+$('#bk').onclick=()=>{try{const b=new Blob([JSON.stringify(S)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='progresso-plano-estudos.json';a.click()}catch(e){}};
+$('#im').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(o&&o.done){S=Object.assign(S,o);S.seeded=1;save();render()}}catch(x){}};r.readAsText(f)};
+const Q=["Um tópico por vez, um dia por vez: assim se passa em concurso.","Constância vence talento quando o talento não estuda.","Hoje você estuda, no dia da prova você colhe.","Quem estuda hoje o que os outros adiam passa amanhã.","Não precisa ser perfeito, precisa ser constante.","A vaga é de quem não desistiu na semana mais difícil.","Cansou? Descanse, mas não desista.","Cada página lida é uma questão a menos errada.","Disciplina é fazer mesmo sem vontade.","Seu futuro agradece cada hora de estudo de hoje.","Foque no processo, o resultado vem junto.","Você já começou, e isso já é metade do caminho.","Pequenos avanços diários viram grandes aprovações.","O que você estuda hoje é o que você acerta na prova.","Mais um dia, mais um passo rumo à posse.","Tem alguém passando com uma rotina igual à sua. Continue.","Revisar é o que transforma estudo em memória.","Não é sorte, é preparo.","A prova é um dia; o preparo é o que você faz agora.","Respire fundo e volte ao caderno: você consegue.","Quem persiste, aprova.","Hoje é dia de somar pontos para a sua aprovação.","Erros nos simulados hoje são acertos na prova.","Seu esforço de agora é o orgulho do seu futuro.","Uma questão de cada vez, um dia de cada vez.","Não compare seu começo com o meio de ninguém.","O cansaço passa, a aprovação fica.","Vale a pena cada minuto dedicado ao seu sonho.","Quem tem um objetivo claro encontra tempo para estudar.","Você não está atrasado, está no seu ritmo. Continue.","Estude como quem já tem a vaga garantida.","Foco total por 50 minutos: o resto espera.","A aprovação é construída em dias comuns como hoje.","Menos desculpas, mais questões resolvidas.","Se fosse fácil, qualquer um passaria. Você vai.","Cada revisão fortalece o que você já aprendeu.","Hoje você está mais preparado do que ontem.","Sonhe grande e estude em dobro.","Confie no processo e no seu plano.","Boas notas começam com bons hábitos.","O melhor momento para estudar é agora.","Desistir não é opção quando o sonho é grande.","Sua dedicação de hoje tem endereço: a posse.","Estudar é investir em você mesmo.","Tropeçou num assunto? Releia, refaça, avance.","Quem revisa não esquece.","Seja hoje a pessoa que a aprovação exige.","O esforço é temporário, a conquista é para a vida.","Você já superou dias difíceis, mais um não vai te parar.","Mantenha o ritmo: a reta final é de quem não parou.","Hoje é um bom dia para fazer o seu melhor.","Um pouco todo dia vale mais que muito de vez em quando.","Seu nome na lista de aprovados começa nesta sessão de estudo.","Nada substitui a prática: resolva questões.","Continue, você está mais perto do que imagina.","Concentração agora, comemoração depois.","Transforme a ansiedade em estudo.","A vaga tem o seu nome, vá buscar.","Quem estuda com propósito aprende mais rápido.","Dê seu melhor hoje e durma em paz.","Grandes conquistas pedem pequenos esforços repetidos.","Não pare agora: o hábito que você criou está funcionando.","Uma sessão de estudo hoje alivia a ansiedade de amanhã.","Respeite seu descanso, mas honre seu compromisso.","Acredite no seu potencial: você aprende rápido.","A diferença entre sonhar e conquistar é o estudo diário.","Faça hoje o que o você do futuro vai agradecer.","Seus resultados são consequência da sua rotina.","Cada tópico concluído é uma vitória. Celebre.","Siga firme: Contagem espera por você."];
+const PA=['Cada tópico estudado','Cada revisão feita','Cada questão resolvida','Cada hora de foco','Cada página lida','Cada erro corrigido','Cada dia de constância','Cada resumo revisado','Cada simulado feito','Cada pequeno esforço'];
+const PB=['aproxima você da sua aprovação.','vale mais do que o desânimo de hoje.','constrói a vaga que será sua.','pesa a seu favor no dia da prova.','é um passo que ninguém tira de você.','prova que você é capaz.','vira confiança na hora da prova.','mantém seu sonho de pé.','transforma esforço em resultado.','te deixa um dia mais preparado.'];
+function pop(){
+ if(S.hide===today)return;
+ const N=Q.length+100;S.seen=S.seen||[];
+ let free=[];for(let i=0;i<N;i++)if(!S.seen.includes(i))free.push(i);
+ if(!free.length){S.seen=[];for(let i=0;i<N;i++)free.push(i)}
+ const id=free[Math.floor(Math.random()*free.length)];S.seen.push(id);save();
+ const tx=id<Q.length?Q[id]:PA[Math.floor((id-Q.length)/10)]+' '+PB[(id-Q.length)%10];
+ const o=document.createElement('div');o.className='mo';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+ o.innerHTML=`<div class="mb"><div style="font-size:34px">💪</div><p>${tx}</p><div class="mr"><button class="bt p" id="pc">Fechar</button><button class="bt" id="ph">Não mostrar mais hoje</button></div></div>`;
+ document.body.appendChild(o);
+ const cl=()=>{o.remove();document.removeEventListener('keydown',kd)},kd=e=>{if(e.key==='Escape')cl()};
+ document.addEventListener('keydown',kd);
+ o.querySelector('#pc').onclick=cl;
+ o.querySelector('#ph').onclick=()=>{S.hide=today;save();cl()};
+ o.addEventListener('click',e=>{if(e.target===o)cl()});
+ o.querySelector('#pc').focus();
+}
+render();pop();
+</script>
+</body>
+</html>
