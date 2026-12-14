@@ -100,7 +100,12 @@ const dt=s=>new Date(s+'T12:00:00');
 const add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
 const diff=(a,b)=>Math.round((dt(b)-dt(a))/864e5);
 const fmt=s=>s.slice(8)+'/'+s.slice(5,7);
-const today=iso(new Date());
+const brasiliaDate=date=>{
+ const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);
+ const value=type=>parts.find(part=>part.type===type).value;
+ return value('year')+'-'+value('month')+'-'+value('day')
+};
+let today=brasiliaDate(new Date());
 let S={exam:add(today,30),done:{}};
 try{const r=localStorage.getItem('plano-fiscal');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 const save=()=>{try{localStorage.setItem('plano-fiscal',JSON.stringify(S))}catch(e){}};
@@ -225,6 +230,14 @@ function pop(){
  o.querySelector('#pc').focus();
 }
 render();pop();
+function syncBrasiliaDay(){
+ const current=brasiliaDate(new Date());
+ if(current!==today){today=current;calM=today.slice(0,7);selDay=today;render()}
+}
+syncBrasiliaDay();
+setInterval(syncBrasiliaDay,15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncBrasiliaDay()});
+window.addEventListener('focus',syncBrasiliaDay);
 </script>
 </body>
 </html>
