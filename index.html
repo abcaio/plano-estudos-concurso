@@ -45,6 +45,7 @@ summary{cursor:pointer;padding:14px 16px;list-style:none}summary::-webkit-detail
 .ti{display:flex;align-items:center;gap:8px}.ti .ck{width:18px;height:18px;border-radius:6px;font-size:11px}
 .rr{color:var(--mu);font-size:12.5px}
 .fin{font-weight:600}
+.how ul{margin:8px 0 0;padding-left:20px}.how li{margin-bottom:8px}
 .mo{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));z-index:50}
 .mb{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:20px;padding:26px 22px 20px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .mb p{font-size:20px;font-weight:600;margin:10px 0 20px;line-height:1.35}
@@ -72,6 +73,7 @@ summary{cursor:pointer;padding:14px 16px;list-style:none}summary::-webkit-detail
 
 <div class="card">
  <h2>🔁 Revisões de hoje</h2>
+ <div class="how" style="margin:-4px 0 8px">Tópicos que você já estudou e que precisam ser revistos hoje. Revise e toque em “Feito ✓”.</div>
  <div id="today"></div>
 </div>
 
@@ -85,16 +87,25 @@ summary{cursor:pointer;padding:14px 16px;list-style:none}summary::-webkit-detail
 </div>
 
 <div class="card how">
- <h2>Como funciona</h2>
- Marque o quadrado ✓ quando terminar de estudar um tópico. Ele agenda 4 revisões: <b>R1 (+1 dia), R2 (+3), R3 (+7) e R4 (+14)</b>. Quando uma revisão vence, o botão fica laranja e aparece em “Revisões de hoje”. Revise com questões e resumos, depois clique para marcar. A meta diária considera terminar o conteúdo novo 7 dias antes da prova, deixando a última semana só para revisão e simulados. Seu progresso fica salvo neste navegador.
+ <h2>Como usar o plano</h2>
+ <ul>
+  <li><b>Estude na ordem.</b> Os tópicos de cada matéria estão numerados na ordem recomendada, dos fundamentos para os detalhes. O calendário já diz o que fazer em cada dia: <b>primeiro as revisões das matérias anteriores, depois o estudo novo do dia</b>.</li>
+  <li><b>Terminou um tópico? Marque o quadradinho ✓.</b> Isso soma no seu progresso e liga as revisões daquele tópico.</li>
+  <li><b>As revisões (1ª, 2ª, 3ª e 4ª):</b> estudar uma vez só não basta, porque esquecemos rápido. Cada tópico concluído volta para você 4 vezes: <b>1 dia depois, 3 dias depois, 7 dias depois e 14 dias depois</b>. A cada revisão, a lembrança dura mais.</li>
+  <li><b>Como revisar:</b> releia seu resumo e resolva de 5 a 10 questões do tópico (10 a 20 minutos). Depois marque a revisão como feita.</li>
+  <li><b>Onde ver o que revisar:</b> o quadro “Revisões de hoje” lista tudo que vence hoje. Na lista de tópicos, os botões 1ª, 2ª, 3ª e 4ª ficam <b>cinza</b> (ainda não chegou o dia), <b>laranja</b> (revisar hoje) ou <b>verdes ✓</b> (feita). No calendário, ● é tópico novo e ○ é revisão.</li>
+  <li><b>Atrasou?</b> Sem problema: a revisão atrasada aparece em “Revisões de hoje”, e o tópico não estudado volta para a fila do calendário.</li>
+  <li><b>Questões e simulados:</b> todo dia, 20 questões; sábados e domingos, simulado com provas anteriores. Os últimos 7 dias são só de revisão geral.</li>
+  <li><b>Seu progresso</b> fica salvo neste navegador. Para usar em outro aparelho, exporte o backup acima.</li>
+ </ul>
 </div>
 </main>
 <script>
 const IV=[1,3,7,14];
 const D=[
-{id:'esp',n:'Conhecimentos Específicos',q:20,p:3,c:'#4f46e5',t:['Estatuto da Cidade – Lei 10.257/2001','Parcelamento do Solo – Lei 6.766/1979','Plano Diretor – LC 362/2023','Decretos 1.830 e 1.837/2026','Código de Posturas – LC 394/2025','Decreto 1.834/2026','Código de Obras – LC 396/2025','Regularização de Edificações – LC 393/2025','Desenvolvimento sustentável e planejamento urbano','Uso e ocupação do solo e zoneamento','Licenciamento de obras e atividades','Procedimentos administrativos (obras e loteamentos)','Calçamentos e logradouros públicos','Atendimento e orientação ao cidadão','Organização e tramitação de documentos','Fiscalização e controle administrativo','Vistorias, diligências e relatórios','Georreferenciamento e registro imobiliário','Meio ambiente – PNMA Lei 6.938/1981','Lei 9.605/1998 (crimes ambientais)','Política Municipal do Meio Ambiente – Lei 3.789/2003']},
-{id:'por',n:'Língua Portuguesa',q:10,p:2,c:'#db2777',t:['Compreensão e interpretação de textos','Gêneros e tipos textuais','Significação das palavras','Figuras de sintaxe e de linguagem','Coesão e coerência','Operadores sequenciais e expressões referenciais','Classes e formação de palavras','Verbos','Concordância verbal e nominal','Regência verbal e nominal','Crase','Colocação pronominal','Sintaxe da oração e do período','Acentuação gráfica','Ortografia','Pontuação','Variação linguística']},
-{id:'rlg',n:'Raciocínio Lógico',q:5,p:2,c:'#0d9488',t:['Conjuntos numéricos e operações','Múltiplos, divisores, MDC e MMC','Razões e proporções','Regra de três simples e composta','Porcentagem','Grandezas e medidas','Equações e sistemas do 1º grau','Função do 1º grau','Média aritmética simples e ponderada','Proposições e conectivos lógicos','Tabelas-verdade','Negação, equivalências e implicações','Argumentação lógica','Diagramas lógicos e teoria dos conjuntos','Sequências lógicas','Associação, verdades e mentiras','Análise combinatória','Probabilidade']}
+{id:'esp',n:'Conhecimentos Específicos',q:20,p:3,c:'#4f46e5',o:[8,0,9,1,2,3,10,6,11,7,17,4,5,12,15,16,14,13,18,19,20],t:['Estatuto da Cidade – Lei 10.257/2001','Parcelamento do Solo – Lei 6.766/1979','Plano Diretor – LC 362/2023','Decretos 1.830 e 1.837/2026','Código de Posturas – LC 394/2025','Decreto 1.834/2026','Código de Obras – LC 396/2025','Regularização de Edificações – LC 393/2025','Desenvolvimento sustentável e planejamento urbano','Uso e ocupação do solo e zoneamento','Licenciamento de obras e atividades','Procedimentos administrativos (obras e loteamentos)','Calçamentos e logradouros públicos','Atendimento e orientação ao cidadão','Organização e tramitação de documentos','Fiscalização e controle administrativo','Vistorias, diligências e relatórios','Georreferenciamento e registro imobiliário','Meio ambiente – PNMA Lei 6.938/1981','Lei 9.605/1998 (crimes ambientais)','Política Municipal do Meio Ambiente – Lei 3.789/2003']},
+{id:'por',n:'Língua Portuguesa',q:10,p:2,c:'#db2777',o:[0,1,2,4,5,6,7,12,8,9,10,11,15,13,14,3,16],t:['Compreensão e interpretação de textos','Gêneros e tipos textuais','Significação das palavras','Figuras de sintaxe e de linguagem','Coesão e coerência','Operadores sequenciais e expressões referenciais','Classes e formação de palavras','Verbos','Concordância verbal e nominal','Regência verbal e nominal','Crase','Colocação pronominal','Sintaxe da oração e do período','Acentuação gráfica','Ortografia','Pontuação','Variação linguística']},
+{id:'rlg',n:'Raciocínio Lógico',q:5,p:2,c:'#0d9488',o:[0,1,2,3,4,5,6,7,8,9,10,11,13,12,14,15,16,17],t:['Conjuntos numéricos e operações','Múltiplos, divisores, MDC e MMC','Razões e proporções','Regra de três simples e composta','Porcentagem','Grandezas e medidas','Equações e sistemas do 1º grau','Função do 1º grau','Média aritmética simples e ponderada','Proposições e conectivos lógicos','Tabelas-verdade','Negação, equivalências e implicações','Argumentação lógica','Diagramas lógicos e teoria dos conjuntos','Sequências lógicas','Associação, verdades e mentiras','Análise combinatória','Probabilidade']}
 ];
 const $=s=>document.querySelector(s);
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -117,6 +128,7 @@ if(!S.p2){S.pin={};if(!S.done['rlg-1'])S.pin['rlg-1']=today;S.p2=1;save()}
 const open={};
 const F=['Véspera: só leitura leve dos resumos e descanso 😴','Revise seu caderno de erros e os pontos fracos','Simulado completo cronometrado (45 questões)','Específicos: leis ambientais, procedimentos e fiscalização','Raciocínio Lógico: refaça as questões que errou','Português: gramática e interpretação com questões','Específicos: leis urbanísticas (Plano Diretor, Posturas, Obras)'];
 const WD=['dom','seg','ter','qua','qui','sex','sáb'];
+const REV=['1ª revisão','2ª revisão','3ª revisão','4ª revisão'];
 let calM=today.slice(0,7),selDay=today;
 function model(){
  const ex=S.exam,days=diff(today,ex),M={};
@@ -126,9 +138,9 @@ function model(){
  D.forEach(m=>m.t.forEach((t,i)=>{const k=m.id+'-'+i,e=S.done[k];
   if(!e){const pn=S.pin&&S.pin[k];
    if(pn){const pd=pn<today?today:pn;if(diff(pd,ex)>=1){g(pd).n.push({k,t,m});IV.forEach((v,r)=>{const dd=add(pd,v);if(diff(dd,ex)>=1)g(dd).r.push({t,m,r})})}return}
-   q.push({k,t,m,key:((i+.5)/m.t.length)*(m.id==='esp'?.85:1)});return}
+   q.push({k,t,m,key:((m.o.indexOf(i)+.5)/m.t.length)*(m.id==='esp'?.85:1)});return}
   g(e.d).n.push({k,t,m});
-  IV.forEach((v,r)=>{if(e.r[r])return;let dd=add(e.d,v);if(dd<today)dd=today;if(diff(dd,ex)>=1)g(dd).r.push({t,m,r})})}));
+  IV.forEach((v,r)=>{if(e.r[r])return;let dd=add(e.d,v);if(dd<today)dd=today;if(diff(dd,ex)>=1)g(dd).r.push({t,m,r,k,late:add(e.d,v)<today})})}));
  q.sort((a,b)=>a.key-b.key);
  q.forEach((x,j)=>{const day=add(today,Math.floor(j*W/q.length));g(day).n.push(x);
   IV.forEach((v,r)=>{const dd=add(day,v);if(diff(dd,ex)>=1)g(dd).r.push({t:x.t,m:x.m,r})})});
@@ -146,7 +158,7 @@ function cal(){
   const day=calM+'-'+String(d).padStart(2,'0'),x=o.M[day]||{n:[],r:[]},left=diff(day,ex);
   const cls=['cd',day<today&&!x.n.length||left<0?'off':'',day===today?'td':'',day===selDay?'sel':'',left>=1&&left<=7?'fn':'',left===0?'ex':''].join(' ');
   const sm=(left>=1&&left!==3&&[0,6].includes(new Date(y,mo-1,d).getDay()))?(S.tk&&S.tk['s-'+day]?'<span>✅</span>':'<span>📝</span>'):'';
-  const dots=x.n.map(a=>`<i class="${S.done[a.k]?'dn':''}" style="color:${a.m.c}"></i>`).join('')+x.r.map(a=>`<i class="r" style="color:${a.m.c}"></i>`).join('');
+  const dots=x.r.map(a=>`<i class="r" style="color:${a.m.c}"></i>`).join('')+x.n.map(a=>`<i class="${S.done[a.k]?'dn':''}" style="color:${a.m.c}"></i>`).join('');
   h+=`<button class="${cls}" data-a="sel" data-day="${day}"><b>${d}${left===0?' 🎯':''}</b><span class="ds">${dots}</span>${sm}</button>`}
  h+='</div><div class="rr" style="padding:8px 16px">● estudar · ○ revisar · '+D.map(m=>`<span style="color:${m.c}">■ ${m.n}</span>`).join(' · ')+' <button class="ch" data-a="reset" style="margin-left:6px">↺ Reorganizar calendário</button></div>';
  const x=o.M[selDay]||{n:[],r:[]},left=diff(selDay,ex);
@@ -154,9 +166,10 @@ function cal(){
  if(left===0)dt2+='<div class="fin">🎯 Dia da prova! Chegue cedo e leve documento e caneta.</div>';
  else if(left<0)dt2+='<div class="rr">Esta data é depois da prova.</div>';
  else{
-  dt2+=x.n.map(a=>`<div class="ti"><button class="ck ${S.done[a.k]?'on':''}" data-a="st" data-k="${a.k}">${S.done[a.k]?'✓':''}</button><span style="flex:1;color:${a.m.c}">${a.t}</span>${S.done[a.k]?'':(selDay===today&&diff(add(today,1),ex)>=1?`<button class="ch" data-a="pin" data-k="${a.k}" data-day="${add(today,1)}">adiar → amanhã</button>`:(selDay>today?`<button class="ch" data-a="pin" data-k="${a.k}" data-day="${today}">📌 estudar hoje</button>`:''))}</div>`).join('');
-  const by={};x.r.forEach(r=>{(by[r.m.id]=by[r.m.id]||{m:r.m,l:[]}).l.push(`R${r.r+1} ${r.t}`)});
-  Object.values(by).forEach(g=>{dt2+=`<div class="rr">↻ <b style="color:${g.m.c}">${g.m.n}</b>: ${g.l.join(' · ')}</div>`});
+  if(x.r.length){dt2+='<div class="rr" style="margin-top:6px"><b>↻ Revisões do dia</b> · releia o resumo e faça de 5 a 10 questões de cada</div>';
+   x.r.slice().sort((a,b)=>a.m.id<b.m.id?-1:1).forEach(r=>{dt2+=`<div class="ti">${r.k?`<button class="ck" data-a="rev" data-k="${r.k}" data-i="${r.r}" aria-label="Revisão feita"></button>`:'<span style="width:18px;flex:none;text-align:center;color:var(--mu)">○</span>'}<span style="color:${r.m.c}">${REV[r.r]}: ${r.t}${r.late?' <i class="lbl">(atrasada)</i>':r.k?'':' <i class="lbl">(prevista)</i>'}</span></div>`})}
+  if(x.n.length)dt2+='<div class="rr" style="margin-top:6px"><b>📖 Estudo do dia</b></div>';
+  dt2+=x.n.map(a=>`<div class="ti"><button class="ck ${S.done[a.k]?'on':''}" data-a="st" data-k="${a.k}">${S.done[a.k]?'✓':''}</button><span style="flex:1;color:${a.m.c}">${a.t}</span>${S.done[a.k]||left<=0||selDay<=today?'':`<button class="ch" data-a="pin" data-k="${a.k}" data-day="${today}">📌 estudar hoje</button>`}</div>`).join('');
   if(left<=7)dt2+=`<div class="fin">🎯 ${F[left-1]}</div>`;
   if(!x.n.length&&!x.r.length&&left>7)dt2+='<div class="rr">Dia livre: consolide resumos e releia seu caderno de erros.</div>';
   const we=[0,6].includes(dt(selDay).getDay()),tk=(id,txt)=>`<div class="ti" style="margin-top:4px"><button class="ck ${S.tk&&S.tk[id]?'on':''}" data-a="tk" data-k="${id}">${S.tk&&S.tk[id]?'✓':''}</button><span>${txt}</span></div>`;
@@ -171,16 +184,16 @@ function render(){
   const d=m.k.filter(k=>S.done[k]).length;tot+=m.t.length;dn+=d;
   const pc=Math.round(d/m.t.length*100);
   mats+=`<div style="margin-bottom:10px"><div class="sh"><b>${m.n}</b><span class="tag">${m.q} questões · peso ${m.p}</span></div><div class="bar"><i style="width:${pc}%;background:${m.c}"></i></div><div class="lbl">${d}/${m.t.length} tópicos · ${pc}%</div></div>`;
-  const rows=m.t.map((t,i)=>{
+  const rows=m.o.map((i,pos)=>{const t=m.t[i];
    const k=m.k[i],e=S.done[k];let ch='';
    if(e)ch=IV.map((v,j)=>{const dd=add(e.d,v);const ok=e.r[j];const st=ok?'ok':(today>=dd?'due':'');
     if(st==='due')due.push({k,j,t,m:m.n,dd});
-    return `<button class="ch ${st}" ${(!ok&&today<dd)?'disabled':''} data-a="rev" data-k="${k}" data-i="${j}" title="${fmt(dd)}">R${j+1}${ok?' ✓':''}</button>`}).join('');
-   return `<div class="t ${e?'dn':''}"><button class="ck ${e?'on':''}" data-a="st" data-k="${k}" aria-label="Estudado">${e?'✓':''}</button><span class="n">${t}</span><span class="rv">${ch}</span></div>`}).join('');
+    return `<button class="ch ${st}" ${(!ok&&today<dd)?'disabled':''} data-a="rev" data-k="${k}" data-i="${j}" title="${REV[j]} em ${fmt(dd)}">${j+1}ª${ok?' ✓':''}</button>`}).join('');
+   return `<div class="t ${e?'dn':''}"><button class="ck ${e?'on':''}" data-a="st" data-k="${k}" aria-label="Estudado">${e?'✓':''}</button><span class="n"><span class="lbl">${pos+1}.</span> ${t}</span><span class="rv">${ch?'<span class="lbl" style="align-self:center">rev.</span>'+ch:''}</span></div>`}).join('');
   return `<details data-id="${m.id}" ${open[m.id]!==false?'open':''}><summary><div class="sh"><b style="color:${m.c}">${m.n}</b><span class="tag">${d}/${m.t.length}</span></div></summary>${rows}</details>`}).join('');
  $('#list').innerHTML=html;$('#mat').innerHTML='<h2>Progresso por matéria</h2>'+mats;
  due.sort((a,b)=>a.dd<b.dd?-1:1);
- $('#today').innerHTML=due.length?due.map(x=>`<div class="rl"><div><b>${x.t}</b><div class="lbl">${x.m} · R${x.j+1} · venceu ${fmt(x.dd)}</div></div><button class="ch due" data-a="rev" data-k="${x.k}" data-i="${x.j}">Feito ✓</button></div>`).join(''):'<div class="how">Nada pendente. Avance no conteúdo novo 💪</div>';
+ $('#today').innerHTML=due.length?due.map(x=>`<div class="rl"><div><b>${x.t}</b><div class="lbl">${x.m} · ${REV[x.j]} · ${x.dd<today?'atrasada desde':'para hoje,'} ${fmt(x.dd)}</div></div><button class="ch due" data-a="rev" data-k="${x.k}" data-i="${x.j}">Feito ✓</button></div>`).join(''):'<div class="how">Nada pendente. Avance no conteúdo novo 💪</div>';
  const days=diff(today,S.exam);
  $('#dias').textContent=days>=0?days:'—';
  $('#pct').textContent=Math.round(dn/tot*100)+'%';
