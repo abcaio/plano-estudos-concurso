@@ -195,6 +195,13 @@ function model(){
   IV.forEach((v,r)=>{const dd=add(day,v);if(diff(dd,ex)>=1)g(dd).r.push({t:x.t,m:x.m,r})})});
  return {M,days,W,nq:q.length};
 }
+function freezePlan(){
+ const plan=model();if(!plan)return;
+ S.pin=S.pin||{};
+ Object.entries(plan.M).forEach(([day,entry])=>entry.n.forEach(item=>{
+  if(!S.done[item.k]&&!Object.prototype.hasOwnProperty.call(S.pin,item.k))S.pin[item.k]=day;
+ }));
+}
 function cal(){
  const o=model(),ex=S.exam;
  if(!o){$('#cal').innerHTML='<div class="how" style="padding:0 16px 12px">Defina uma data de prova futura.</div>';$('#calnote').textContent='';return}
@@ -261,12 +268,11 @@ document.addEventListener('click',e=>{
  if(b.dataset.a==='reset'){S.pin={};S.rpin={};save();render();return}
  if(b.dataset.a==='rpin'){S.rpin=S.rpin||{};S.rpin[k+'-'+b.dataset.i]=b.dataset.day;save();render();return}
  if(b.dataset.a==='pin'){
-  const plan=model();
-  if(plan){S.pin=S.pin||{};Object.entries(plan.M).forEach(([day,entry])=>entry.n.forEach(item=>{if(!S.done[item.k]&&!Object.prototype.hasOwnProperty.call(S.pin,item.k))S.pin[item.k]=day}))}
+  freezePlan();
   S.pin=S.pin||{};S.pin[k]=b.dataset.day;save();render();return
  }
  if(b.dataset.a==='sel'){selDay=b.dataset.day;cal();return}
- if(b.dataset.a==='st'){if(S.done[k])delete S.done[k];else{const tot=dayTotal(),sec=tot>0?Math.max(0,Math.round(tot-(S.lap[today]||0))):0;S.lap[today]=tot;S.done[k]={d:today,r:[0,0,0,0],sec};const [mi,ix]=k.split('-'),tp=D.find(x=>x.id===mi).t[ix],n=Object.values(S.done).filter(e=>e.d===today).length;MSG=`✅ “${tp}” concluído${sec>=60?' em '+dur(sec):''}. Já são ${n} hoje.`}}
+ if(b.dataset.a==='st'){if(S.done[k]){S.pin=S.pin||{};if(!S.pin[k])S.pin[k]=S.done[k].d;delete S.done[k]}else{freezePlan();const tot=dayTotal(),sec=tot>0?Math.max(0,Math.round(tot-(S.lap[today]||0))):0;S.lap[today]=tot;S.done[k]={d:today,r:[0,0,0,0],sec};const [mi,ix]=k.split('-'),tp=D.find(x=>x.id===mi).t[ix],n=Object.values(S.done).filter(e=>e.d===today).length;MSG=`✅ “${tp}” concluído${sec>=60?' em '+dur(sec):''}. Já são ${n} hoje.`}}
  else{const r=S.done[k].r,i=+b.dataset.i;r[i]=r[i]?0:(okD(b.dataset.day)?b.dataset.day:today)}
  save();render();
 });
