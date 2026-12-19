@@ -35,7 +35,7 @@ summary{cursor:pointer;padding:14px 16px;list-style:none}summary::-webkit-detail
 .ch:disabled{opacity:.45;cursor:default}
 .ch.ok{background:var(--ok);border-color:var(--ok);color:#fff}
 .ch.due{border-color:var(--due);color:var(--due);box-shadow:0 0 0 2px color-mix(in srgb,var(--due) 25%,transparent)}
-.rl{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--bd)}
+.rl{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--bd)}.rl>div:first-child{flex:1;min-width:0}
 .rl:first-of-type{border-top:0}
 .how{color:var(--mu);font-size:13px}
 .dy{display:flex;gap:12px;padding:10px 16px;border-top:1px solid var(--bd)}
@@ -249,7 +249,7 @@ function render(){
   return `<details data-id="${m.id}" ${open[m.id]!==false?'open':''}><summary><div class="sh"><b style="color:${m.c}">${m.n}</b><span class="tag">${d}/${m.t.length}</span></div></summary>${rows}</details>`}).join('');
  $('#list').innerHTML=html;$('#mat').innerHTML='<h2>Progresso por matéria</h2>'+mats;
  due.sort((a,b)=>a.dd<b.dd?-1:1);
- $('#today').innerHTML=due.length?due.map(x=>`<div class="rl"><div><b>${x.t}</b><div class="lbl">${x.m} · ${REV[x.j]} · ${x.dd<today?'atrasada desde':'para hoje,'} ${fmt(x.dd)}</div></div><button class="ch due" data-a="rev" data-k="${x.k}" data-i="${x.j}">Feito ✓</button>${add(today,1)!==x.dd&&diff(add(today,1),S.exam)>=1?`<button class="ch" data-a="rpin" data-k="${x.k}" data-i="${x.j}" data-day="${add(today,1)}">📌 estudar amanhã</button>`:''}</div>`).join(''):'<div class="how">Nada pendente. Avance no conteúdo novo 💪</div>';
+ $('#today').innerHTML=due.length?due.map(x=>`<div class="rl"><div><b>${x.t}</b><div class="lbl">${x.m} · ${REV[x.j]} · ${x.dd<today?'atrasada desde':'para hoje,'} ${fmt(x.dd)}</div></div><button class="ch due" data-a="rev" data-k="${x.k}" data-i="${x.j}">Feito ✓</button></div>`).join(''):'<div class="how">Nada pendente. Avance no conteúdo novo 💪</div>';
  const days=diff(today,S.exam);
  $('#dias').textContent=days>=0?days:'—';
  $('#pct').textContent=Math.round(dn/tot*100)+'%';
@@ -469,7 +469,7 @@ function phaseEnd(){
   nx='Iniciar foco de 25 min'}
  p.run=false;p.end=0;save();side();alarm(ti,ms,nx,p.ph==='focus'?'alarm2':'alarm');
 }
-render();pop();
+freezePlan();save();render();pop();
 const brDateTime=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 function syncBrasiliaDay(){
  const now=new Date(),current=brasiliaDate(now);
