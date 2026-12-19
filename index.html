@@ -170,6 +170,7 @@ let S={exam:add(today,30),done:{}};
 try{const r=localStorage.getItem('plano-fiscal');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 const save=()=>{try{localStorage.setItem('plano-fiscal',JSON.stringify(S))}catch(e){}};
 S.log=S.log||{};S.lap=S.lap||{};S.tm=S.tm||{st:'idle',t0:0,acc:0};S.pm=S.pm||{on:true,ph:'focus',n:0,long:20,end:0,left:1500,run:false};
+S.pin=S.pin||{};S.rpin=S.rpin||{};
 if(!S.seeded){['esp-0','esp-1','por-1','por-4','por-5'].forEach(k=>{if(!S.done[k])S.done[k]={d:today,r:[0,0,0,0]}});S.seeded=1;save()}
 if(!S.p1){S.pin=S.pin||{};if(!S.done['rlg-1'])S.pin['rlg-1']=today;S.p1=1;save()}
 if(!S.p2){S.pin={};if(!S.done['rlg-1'])S.pin['rlg-1']=today;S.p2=1;save()}
@@ -188,7 +189,7 @@ function model(){
    if(pn){const pd=pn<today?today:pn;if(diff(pd,ex)>=1){g(pd).n.push({k,t,m});IV.forEach((v,r)=>{const dd=add(pd,v);if(diff(dd,ex)>=1)g(dd).r.push({t,m,r})})}return}
    q.push({k,t,m,key:((m.o.indexOf(i)+.5)/m.t.length)*(m.id==='esp'?.85:1)});return}
   g(e.d).n.push({k,t,m});
-  IV.forEach((v,r)=>{if(e.r[r])return;let dd=add(e.d,v);if(dd<today)dd=today;if(diff(dd,ex)>=1)g(dd).r.push({t,m,r,k,late:add(e.d,v)<today})})}));
+  IV.forEach((v,r)=>{const reviewed=e.r&&e.r[r],due=add(e.d,v);if(reviewed){const completedDay=typeof reviewed==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(reviewed)?reviewed:due;g(completedDay).r.push({t,m,r,k,done:true});return}const moved=S.rpin&&S.rpin[k+'-'+r];let dd=typeof moved==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(moved)?moved:due;const late=dd<today;if(late)dd=today;if(diff(dd,ex)>=1)g(dd).r.push({t,m,r,k,late})})}));
  q.sort((a,b)=>a.key-b.key);
  q.forEach((x,j)=>{const day=add(today,Math.floor(j*W/q.length));g(day).n.push(x);
   IV.forEach((v,r)=>{const dd=add(day,v);if(diff(dd,ex)>=1)g(dd).r.push({t:x.t,m:x.m,r})})});
@@ -215,9 +216,9 @@ function cal(){
  else if(left<0)dt2+='<div class="rr">Esta data é depois da prova.</div>';
  else{
   if(x.r.length){dt2+='<div class="rr" style="margin-top:6px"><b>↻ Revisões do dia</b> · releia o resumo e faça de 5 a 10 questões de cada</div>';
-   x.r.slice().sort((a,b)=>a.m.id<b.m.id?-1:1).forEach(r=>{dt2+=`<div class="ti">${r.k?`<button class="ck" data-a="rev" data-k="${r.k}" data-i="${r.r}" aria-label="Revisão feita"></button>`:'<span style="width:18px;flex:none;text-align:center;color:var(--mu)">○</span>'}<span style="color:${r.m.c}">${REV[r.r]}: ${r.t}${r.late?' <i class="lbl">(atrasada)</i>':r.k?'':' <i class="lbl">(prevista)</i>'}</span></div>`})}
+   x.r.slice().sort((a,b)=>a.m.id<b.m.id?-1:1).forEach(r=>{dt2+=`<div class="ti">${r.k?`<button class="ck ${r.done?'on':''}" data-a="rev" data-k="${r.k}" data-i="${r.r}" data-day="${selDay}" aria-label="${r.done?'Desmarcar revisão':'Marcar revisão como feita'}">${r.done?'✓':''}</button>`:'<span style="width:18px;flex:none;text-align:center;color:var(--mu)">○</span>'}<span style="flex:1;color:${r.m.c}">${REV[r.r]}: ${r.t}${r.done?' <i class="lbl">(feita)</i>':r.late?' <i class="lbl">(atrasada)</i>':r.k?'':' <i class="lbl">(prevista)</i>'}</span>${r.k&&!r.done&&add(today,1)!==selDay&&diff(add(today,1),ex)>=1?`<button class="ch" data-a="rpin" data-k="${r.k}" data-i="${r.r}" data-day="${add(today,1)}">📌 adiar para amanhã</button>`:''}</div>`})}
   if(x.n.length)dt2+='<div class="rr" style="margin-top:6px"><b>📖 Estudo do dia</b></div>';
-  dt2+=x.n.map(a=>`<div class="ti"><button class="ck ${S.done[a.k]?'on':''}" data-a="st" data-k="${a.k}">${S.done[a.k]?'✓':''}</button><span style="flex:1;color:${a.m.c}">${a.t}</span>${S.done[a.k]||left<=0||selDay<=today?'':`<button class="ch" data-a="pin" data-k="${a.k}" data-day="${today}">📌 estudar hoje</button>`}</div>`).join('');
+  dt2+=x.n.map(a=>`<div class="ti"><button class="ck ${S.done[a.k]?'on':''}" data-a="st" data-k="${a.k}" data-day="${selDay}">${S.done[a.k]?'✓':''}</button><span style="flex:1;color:${a.m.c}">${a.t}</span>${S.done[a.k]||left<=0?'':`${selDay>today?`<button class="ch" data-a="pin" data-k="${a.k}" data-day="${today}">📌 estudar hoje</button>`:''}${add(today,1)!==selDay&&diff(add(today,1),ex)>=1?`<button class="ch" data-a="pin" data-k="${a.k}" data-day="${add(today,1)}">📌 adiar para amanhã</button>`:''}`}</div>`).join('');
   if(left<=7)dt2+=`<div class="fin">🎯 ${F[left-1]}</div>`;
   if(!x.n.length&&!x.r.length&&left>7)dt2+='<div class="rr">Dia livre: consolide resumos e releia seu caderno de erros.</div>';
   const we=[0,6].includes(dt(selDay).getDay()),tk=(id,txt)=>`<div class="ti" style="margin-top:4px"><button class="ck ${S.tk&&S.tk[id]?'on':''}" data-a="tk" data-k="${id}">${S.tk&&S.tk[id]?'✓':''}</button><span>${txt}</span></div>`;
@@ -241,7 +242,7 @@ function render(){
   return `<details data-id="${m.id}" ${open[m.id]!==false?'open':''}><summary><div class="sh"><b style="color:${m.c}">${m.n}</b><span class="tag">${d}/${m.t.length}</span></div></summary>${rows}</details>`}).join('');
  $('#list').innerHTML=html;$('#mat').innerHTML='<h2>Progresso por matéria</h2>'+mats;
  due.sort((a,b)=>a.dd<b.dd?-1:1);
- $('#today').innerHTML=due.length?due.map(x=>`<div class="rl"><div><b>${x.t}</b><div class="lbl">${x.m} · ${REV[x.j]} · ${x.dd<today?'atrasada desde':'para hoje,'} ${fmt(x.dd)}</div></div><button class="ch due" data-a="rev" data-k="${x.k}" data-i="${x.j}">Feito ✓</button></div>`).join(''):'<div class="how">Nada pendente. Avance no conteúdo novo 💪</div>';
+ $('#today').innerHTML=due.length?due.map(x=>`<div class="rl"><div><b>${x.t}</b><div class="lbl">${x.m} · ${REV[x.j]} · ${x.dd<today?'atrasada desde':'para hoje,'} ${fmt(x.dd)}</div></div><button class="ch due" data-a="rev" data-k="${x.k}" data-i="${x.j}">Feito ✓</button>${add(today,1)!==x.dd&&diff(add(today,1),S.exam)>=1?`<button class="ch" data-a="rpin" data-k="${x.k}" data-i="${x.j}" data-day="${add(today,1)}">📌 adiar para amanhã</button>`:''}</div>`).join(''):'<div class="how">Nada pendente. Avance no conteúdo novo 💪</div>';
  const days=diff(today,S.exam);
  $('#dias').textContent=days>=0?days:'—';
  $('#pct').textContent=Math.round(dn/tot*100)+'%';
@@ -257,7 +258,8 @@ document.addEventListener('click',e=>{
  const k=b.dataset.k;
  if(b.dataset.a==='mo'){const [y,m]=calM.split('-').map(Number),d=new Date(y,m-1+(+b.dataset.d),1);calM=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');cal();return}
  if(b.dataset.a==='tk'){S.tk=S.tk||{};if(S.tk[k])delete S.tk[k];else S.tk[k]=1;save();render();return}
- if(b.dataset.a==='reset'){S.pin={};save();render();return}
+ if(b.dataset.a==='reset'){S.pin={};S.rpin={};save();render();return}
+ if(b.dataset.a==='rpin'){S.rpin=S.rpin||{};S.rpin[k+'-'+b.dataset.i]=b.dataset.day;save();render();return}
  if(b.dataset.a==='pin'){
   const plan=model();
   if(plan){S.pin=S.pin||{};Object.entries(plan.M).forEach(([day,entry])=>entry.n.forEach(item=>{if(!S.done[item.k]&&!Object.prototype.hasOwnProperty.call(S.pin,item.k))S.pin[item.k]=day}))}
@@ -265,7 +267,7 @@ document.addEventListener('click',e=>{
  }
  if(b.dataset.a==='sel'){selDay=b.dataset.day;cal();return}
  if(b.dataset.a==='st'){if(S.done[k])delete S.done[k];else{const tot=dayTotal(),sec=tot>0?Math.max(0,Math.round(tot-(S.lap[today]||0))):0;S.lap[today]=tot;S.done[k]={d:today,r:[0,0,0,0],sec};const [mi,ix]=k.split('-'),tp=D.find(x=>x.id===mi).t[ix],n=Object.values(S.done).filter(e=>e.d===today).length;MSG=`✅ “${tp}” concluído${sec>=60?' em '+dur(sec):''}. Já são ${n} hoje.`}}
- else{const r=S.done[k].r,i=+b.dataset.i;r[i]=r[i]?0:today}
+ else{const r=S.done[k].r,i=+b.dataset.i;r[i]=r[i]?0:(okD(b.dataset.day)?b.dataset.day:today)}
  save();render();
 });
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.id)open[d.dataset.id]=d.open},true);
@@ -276,14 +278,15 @@ const validKey=k=>{const [i,n]=String(k).split('-'),m=D.find(x=>x.id===i);return
 function bm(t,err){const e=$('#bkmsg');e.textContent=t;e.style.color=err?'#dc2626':'var(--ok)'}
 function clean(o){
  if(!o||typeof o!=='object'||!o.done||typeof o.done!=='object')return null;
- const r={done:{},tk:{},log:{},lap:{},pin:{},exam:okD(o.exam)?o.exam:null};
+ const r={done:{},tk:{},log:{},lap:{},pin:{},rpin:{},exam:okD(o.exam)?o.exam:null};
  Object.keys(o.done).forEach(k=>{const e=o.done[k];if(validKey(k)&&e&&okD(e.d))r.done[k]={d:e.d,r:[0,1,2,3].map(i=>e.r&&okD(e.r[i])?e.r[i]:0),sec:Math.max(0,+e.sec||0)}});
  Object.keys(o.tk||{}).forEach(k=>{if(/^[qs]-\d{4}-\d{2}-\d{2}$/.test(k)&&o.tk[k])r.tk[k]=1});
  Object.keys(o.log||{}).forEach(d=>{if(okD(d)&&o.log[d]&&+o.log[d].sec>0)r.log[d]={sec:Math.round(+o.log[d].sec)}});
  Object.keys(o.lap||{}).forEach(d=>{if(okD(d)&&+o.lap[d]>=0)r.lap[d]=+o.lap[d]});
  Object.keys(o.pin||{}).forEach(k=>{if(validKey(k)&&okD(o.pin[k]))r.pin[k]=o.pin[k]});
+ Object.keys(o.rpin||{}).forEach(k=>{const i=k.lastIndexOf('-'),topic=k.slice(0,i),review=+k.slice(i+1);if(validKey(topic)&&Number.isInteger(review)&&review>=0&&review<IV.length&&okD(o.rpin[k]))r.rpin[k]=o.rpin[k]});
  return r}
-const bkData=()=>JSON.stringify({_v:2,_at:new Date().toISOString(),exam:S.exam,done:S.done,tk:S.tk||{},log:S.log,lap:S.lap,pin:S.pin||{}});
+const bkData=()=>JSON.stringify({_v:2,_at:new Date().toISOString(),exam:S.exam,done:S.done,tk:S.tk||{},log:S.log,lap:S.lap,pin:S.pin||{},rpin:S.rpin||{}});
 function parseBk(txt){
  let o;try{o=JSON.parse(txt)}catch(e){bm('Arquivo inválido: isso não é um backup do plano de estudos.',1);return}
  const c=clean(o);if(!c){bm('Arquivo inválido: não encontrei o histórico de estudo nele.',1);return}
@@ -291,13 +294,13 @@ function parseBk(txt){
  $('#bkpvt').textContent=`Backup lido: ${Object.keys(c.done).length} tópicos concluídos, ${Object.keys(c.log).length} dias com tempo registrado e ${Object.keys(c.tk).length} tarefas de questões ou simulados. O que fazer?`;bm('')}
 function applyBk(mode){
  const c=PEND;if(!c)return;
- if(mode==='replace'){S.done=c.done;S.tk=c.tk;S.log=c.log;S.lap=c.lap;S.pin=c.pin;if(c.exam)S.exam=c.exam}
+ if(mode==='replace'){S.done=c.done;S.tk=c.tk;S.log=c.log;S.lap=c.lap;S.pin=c.pin;S.rpin=c.rpin;if(c.exam)S.exam=c.exam}
  else{
   Object.keys(c.done).forEach(k=>{const a=S.done[k],b=c.done[k];S.done[k]=a?{d:a.d<b.d?a.d:b.d,r:a.r.map((x,i)=>x||b.r[i]),sec:a.sec||b.sec||0}:b});
   Object.assign(S.tk=S.tk||{},c.tk);
   Object.keys(c.log).forEach(d=>{S.log[d]={sec:Math.max(secs(d),c.log[d].sec)}});
   Object.keys(c.lap).forEach(d=>{S.lap[d]=Math.max(S.lap[d]||0,c.lap[d])});
-  S.pin=Object.assign({},c.pin,S.pin||{})}
+  S.pin=Object.assign({},c.pin,S.pin||{});S.rpin=Object.assign({},c.rpin,S.rpin||{})}
  PEND=null;$('#bkpv').hidden=true;save();render();
  bm(mode==='replace'?'Histórico substituído pelo backup.':'Backup mesclado com o seu histórico atual.')}
 $('#bk').onclick=()=>{try{const u=URL.createObjectURL(new Blob([bkData()],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=`progresso-plano-estudos-${today}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);bm('Backup exportado. Guarde o arquivo em um lugar seguro.')}catch(e){bm('Não consegui baixar o arquivo neste navegador. Use “Copiar backup”.',1)}};
