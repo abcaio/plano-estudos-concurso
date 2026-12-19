@@ -111,12 +111,6 @@ svg.cs{width:100%;height:auto}svg.cs text{font:11px system-ui,sans-serif;fill:va
  <div><div class="big" id="qs">0</div><div class="lbl">questões resolvidas</div></div>
 </div>
 
-<div class="card">
- <h2>🔁 Revisões de hoje</h2>
- <div class="how" style="margin:-4px 0 8px">Tópicos que você já estudou e que precisam ser revistos hoje. Revise e toque em “Feito ✓”.</div>
- <div id="today"></div>
-</div>
-
 <div class="card" id="mat"></div>
 <div class="card" style="padding:16px 0 4px"><h2 style="padding:0 16px">🗓️ Calendário de estudos</h2><div class="how" id="calnote" style="padding:0 16px 12px"></div><div id="cal"></div></div>
 <div id="list"></div>
@@ -137,8 +131,8 @@ svg.cs{width:100%;height:auto}svg.cs text{font:11px system-ui,sans-serif;fill:va
   <li><b>Terminou um tópico? Marque o quadradinho ✓.</b> Isso soma no seu progresso e liga as revisões daquele tópico.</li>
   <li><b>As revisões (1ª, 2ª, 3ª e 4ª):</b> estudar uma vez só não basta, porque esquecemos rápido. Cada tópico concluído volta para você 4 vezes: <b>1 dia depois, 3 dias depois, 7 dias depois e 14 dias depois</b>. A cada revisão, a lembrança dura mais.</li>
   <li><b>Como revisar:</b> releia seu resumo e resolva de 5 a 10 questões do tópico (10 a 20 minutos). Depois marque a revisão como feita.</li>
-  <li><b>Onde ver o que revisar:</b> o quadro “Revisões de hoje” lista tudo que vence hoje. Na lista de tópicos, os botões 1ª, 2ª, 3ª e 4ª ficam <b>cinza</b> (ainda não chegou o dia), <b>laranja</b> (revisar hoje) ou <b>verdes ✓</b> (feita). No calendário, ● é tópico novo e ○ é revisão.</li>
-  <li><b>Atrasou?</b> Sem problema: a revisão atrasada aparece em “Revisões de hoje”, e o tópico não estudado volta para a fila do calendário.</li>
+  <li><b>Onde ver o que revisar:</b> selecione um dia no calendário; as revisões daquele dia aparecem antes do estudo novo. Na lista de tópicos, os botões 1ª, 2ª, 3ª e 4ª ficam <b>cinza</b> (ainda não chegou o dia), <b>laranja</b> (revisar hoje) ou <b>verdes ✓</b> (feita). No calendário, ● é tópico novo e ○ é revisão.</li>
+  <li><b>Atrasou?</b> Sem problema: a revisão atrasada volta para a agenda de hoje, e o tópico não estudado volta para a fila do calendário.</li>
   <li><b>Questões e simulados:</b> todo dia, 20 questões; sábados e domingos, simulado com provas anteriores. Os últimos 7 dias são só de revisão geral.</li>
   <li><b>Pomodoro e sons:</b> no painel lateral, o modo Pomodoro conta 25 minutos de foco e 5 de pausa. Depois de 4 ciclos vem uma pausa longa (15 a 30 minutos, você escolhe). No fim de cada etapa toca um alarme e aparece um aviso na tela; só o tempo de foco entra no seu total de estudo. O botão 🔊 liga e desliga os sons.</li>
   <li><b>Seu progresso</b> fica salvo neste navegador. Para usar em outro aparelho, exporte o backup acima.</li>
@@ -248,8 +242,6 @@ function render(){
    return `<div class="t ${e?'dn':''}"><button class="ck ${e?'on':''}" data-a="st" data-k="${k}" aria-label="Estudado">${e?'✓':''}</button><span class="n"><span class="lbl">${pos+1}.</span> ${t}</span><span class="rv">${ch?'<span class="lbl" style="align-self:center">rev.</span>'+ch:''}</span></div>`}).join('');
   return `<details data-id="${m.id}" ${open[m.id]!==false?'open':''}><summary><div class="sh"><b style="color:${m.c}">${m.n}</b><span class="tag">${d}/${m.t.length}</span></div></summary>${rows}</details>`}).join('');
  $('#list').innerHTML=html;$('#mat').innerHTML='<h2>Progresso por matéria</h2>'+mats;
- due.sort((a,b)=>a.dd<b.dd?-1:1);
- $('#today').innerHTML=due.length?due.map(x=>`<div class="rl"><div><b>${x.t}</b><div class="lbl">${x.m} · ${REV[x.j]} · ${x.dd<today?'atrasada desde':'para hoje,'} ${fmt(x.dd)}</div></div><button class="ch due" data-a="rev" data-k="${x.k}" data-i="${x.j}">Feito ✓</button></div>`).join(''):'<div class="how">Nada pendente. Avance no conteúdo novo 💪</div>';
  const days=diff(today,S.exam);
  $('#dias').textContent=days>=0?days:'—';
  $('#pct').textContent=Math.round(dn/tot*100)+'%';
