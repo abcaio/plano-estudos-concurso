@@ -45,6 +45,32 @@ summary{cursor:pointer;padding:14px 16px;list-style:none}summary::-webkit-detail
 .ti{display:flex;align-items:center;gap:8px}.ti .ck{width:18px;height:18px;border-radius:6px;font-size:11px}
 .rr{color:var(--mu);font-size:12.5px}
 .fin{font-weight:600}
+#tabs{display:flex;gap:8px;margin-bottom:16px}
+.tb{font:inherit;font-weight:600;padding:9px 16px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}.tb.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.bt:disabled{opacity:.45;cursor:default}
+#side{position:fixed;z-index:20;background:var(--card);border:1px solid var(--bd);box-sizing:border-box;padding:14px;display:flex;flex-direction:column;gap:10px}
+.clk{font:700 30px/1 ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;text-align:center;padding:6px 0}
+.sbt{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.sbt .bt{padding:8px 10px;flex:1}
+.sinfo{display:flex;flex-direction:column;gap:6px;font-size:13px}.sinfo div{display:flex;justify-content:space-between;gap:8px}.sinfo span{color:var(--mu)}
+@media(min-width:1100px){#side{top:0;right:0;bottom:0;width:250px;border-width:0 0 0 1px;padding-top:34px;overflow:auto}body.sp{padding-right:250px}}
+@media(max-width:1099px){#side{left:0;right:0;bottom:0;border-width:1px 0 0;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}body.sp{padding-bottom:92px}#side .ex{display:none}.clk{font-size:22px;padding:0}.sbt{flex:1;min-width:210px}}
+#side.min{top:auto;left:auto;right:12px;bottom:12px;width:auto;border-width:1px;border-radius:14px;padding:8px 10px;flex-direction:row;align-items:center;flex-wrap:wrap;overflow:visible}#side.min .ex{display:none}
+button,summary,.cd{transition:transform .12s,box-shadow .15s,background-color .2s,opacity .2s}
+@media(hover:hover){button:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,.15)}.cd:hover{transform:translateY(-1px)}}
+button:not(:disabled):active,.cd:active{transform:scale(.94)}
+.rp{position:fixed;width:12px;height:12px;border-radius:50%;background:var(--ac);opacity:.4;pointer-events:none;z-index:70;animation:rp .55s ease-out forwards}.rp.ok{background:var(--ok)}
+@keyframes rp{to{transform:scale(8);opacity:0}}
+.mb{animation:pi .25s ease-out}@keyframes pi{from{transform:scale(.9);opacity:0}}
+#vplan>*,#vperf>*{animation:fi .3s ease-out both}@keyframes fi{from{opacity:0;transform:translateY(8px)}}
+#side.run .clk{animation:pls 1.6s ease-in-out infinite}@keyframes pls{50%{opacity:.65}}
+#side.fo .clk{color:var(--ac)}#side.br .clk{color:var(--ok)}
+.pd{display:flex;gap:6px;justify-content:center}.pd i{width:10px;height:10px;border-radius:50%;border:2px solid var(--ac);box-sizing:border-box}.pd i.f{background:var(--ac)}.pd i.c{box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 30%,transparent)}
+.nop{display:none!important}
+select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:2px 6px}
+.shk{display:inline-block;font-size:48px;animation:shk .5s ease-in-out infinite}@keyframes shk{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+#fl{position:fixed;inset:0;pointer-events:none;z-index:58;animation:fl .9s ease-in-out 4}@keyframes fl{50%{box-shadow:inset 0 0 0 14px var(--due)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+svg.cs{width:100%;height:auto}svg.cs text{font:11px system-ui,sans-serif;fill:var(--tx)}svg.cs text.ax{fill:var(--mu)}
 .how ul{margin:8px 0 0;padding-left:20px}.how li{margin-bottom:8px}
 .mo{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));z-index:50}
 .mb{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:20px;padding:26px 22px 20px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -59,7 +85,21 @@ summary{cursor:pointer;padding:14px 16px;list-style:none}summary::-webkit-detail
 </head>
 <body>
 <span id="brclock" aria-label="Data e hora de Brasília" aria-live="off"></span>
+<aside id="side" aria-label="Cronômetro de estudo">
+ <div class="sh" style="gap:6px"><b class="ex">⏱️ Cronômetro</b><span style="display:flex;gap:6px"><button class="ch" id="ssnd" aria-label="Ligar ou desligar o som">🔊</button><button class="ch" id="smin" aria-label="Recolher ou abrir o painel">recolher</button></span></div>
+ <div class="clk" id="sclk">00:00:00</div>
+ <div class="lbl ex" id="sst" style="margin:0;text-align:center">Parado</div>
+ <div class="pd ex" id="pdots"></div>
+ <div class="ex" id="pbw"><div class="bar" style="margin:0"><i id="pbar" style="width:0;background:var(--ac)"></i></div></div>
+ <div class="sbt"><button class="bt p" id="sgo">Iniciar</button><button class="bt" id="spa">Pausar</button><button class="bt" id="sstop">Parar</button></div>
+ <div class="sinfo ex"><div><span>estudado hoje</span><b id="stoday">0min</b></div><div><span>tópicos concluídos hoje</span><b id="sdone">0</b></div><div><span>tempo médio por tópico</span><b id="savg">–</b></div></div>
+ <div class="ex"><div class="bar"><i id="sbar" style="width:0;background:var(--ok)"></i></div><div class="lbl" id="smeta"></div></div>
+ <div class="sinfo ex" style="font-size:12px"><div><label><input type="checkbox" id="pon"> 🍅 Pomodoro (25 min foco / 5 min pausa)</label></div><div><span>Pausa longa após 4 ciclos</span><select id="plg"><option value="15">15 min</option><option value="20">20 min</option><option value="25">25 min</option><option value="30">30 min</option></select></div></div>
+ <div class="how ex" id="smsg"></div>
+</aside>
 <main>
+<nav id="tabs"><button class="tb on" data-v="plan">📅 Plano</button><button class="tb" data-v="perf">📊 Desempenho</button></nav>
+<div id="vplan">
 <h1>Plano de Estudos 📚</h1>
 <p class="sub">Fiscal de Atividades Urbanas · Contagem</p>
 
@@ -83,7 +123,11 @@ summary{cursor:pointer;padding:14px 16px;list-style:none}summary::-webkit-detail
 
 <div class="card how">
  <h2>💾 Backup do progresso</h2>
- Seu progresso fica salvo no navegador do aparelho. Para levar para outro computador ou rede, exporte o backup e importe lá. <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="ch" id="bk">Exportar progresso</button><label class="ch" style="cursor:pointer">Importar progresso<input type="file" id="im" accept=".json,application/json" hidden></label></div><div id="imstatus" class="lbl" role="status" aria-live="polite" style="margin-top:8px"></div>
+ Seu histórico (tópicos, revisões, tempo de estudo, questões) fica salvo neste navegador. Para levar para outro aparelho ou guardar uma cópia de segurança, exporte e depois importe lá.
+ <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="ch" id="bk">⬇ Exportar (arquivo)</button><button class="ch" id="bkc">📋 Copiar backup</button><label class="ch" style="cursor:pointer">⬆ Importar arquivo<input type="file" id="im" accept=".json,application/json" hidden></label><button class="ch" id="bkp">📝 Colar backup</button></div>
+ <div id="bkt" hidden style="margin-top:10px"><textarea id="bktx" rows="4" style="width:100%;font:12px ui-monospace,monospace;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px" placeholder="Cole aqui o código do backup"></textarea><button class="ch" id="bkl" style="margin-top:6px">Carregar código</button></div>
+ <div id="bkpv" hidden style="margin-top:10px;padding:10px;border:1px solid var(--bd);border-radius:10px"><div id="bkpvt"></div><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="ch" id="bkm">Mesclar (recomendado)</button><button class="ch" id="bkr">Substituir tudo</button><button class="ch" id="bkx">Cancelar</button></div><div class="lbl">Mesclar junta o backup com o que você já tem aqui, sem apagar nada. Substituir troca seu histórico atual pelo do backup.</div></div>
+ <div id="bkmsg" style="margin-top:8px"></div>
 </div>
 
 <div class="card how">
@@ -96,9 +140,12 @@ summary{cursor:pointer;padding:14px 16px;list-style:none}summary::-webkit-detail
   <li><b>Onde ver o que revisar:</b> o quadro “Revisões de hoje” lista tudo que vence hoje. Na lista de tópicos, os botões 1ª, 2ª, 3ª e 4ª ficam <b>cinza</b> (ainda não chegou o dia), <b>laranja</b> (revisar hoje) ou <b>verdes ✓</b> (feita). No calendário, ● é tópico novo e ○ é revisão.</li>
   <li><b>Atrasou?</b> Sem problema: a revisão atrasada aparece em “Revisões de hoje”, e o tópico não estudado volta para a fila do calendário.</li>
   <li><b>Questões e simulados:</b> todo dia, 20 questões; sábados e domingos, simulado com provas anteriores. Os últimos 7 dias são só de revisão geral.</li>
+  <li><b>Pomodoro e sons:</b> no painel lateral, o modo Pomodoro conta 25 minutos de foco e 5 de pausa. Depois de 4 ciclos vem uma pausa longa (15 a 30 minutos, você escolhe). No fim de cada etapa toca um alarme e aparece um aviso na tela; só o tempo de foco entra no seu total de estudo. O botão 🔊 liga e desliga os sons.</li>
   <li><b>Seu progresso</b> fica salvo neste navegador. Para usar em outro aparelho, exporte o backup acima.</li>
  </ul>
 </div>
+</div>
+<div id="vperf" hidden></div>
 </main>
 <script>
 const IV=[1,3,7,14];
@@ -109,7 +156,6 @@ const D=[
 ];
 const $=s=>document.querySelector(s);
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const validISO=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&iso(dt(s))===s;
 const dt=s=>new Date(s+'T12:00:00');
 const add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
 const diff=(a,b)=>Math.round((dt(b)-dt(a))/864e5);
@@ -123,6 +169,7 @@ let today=brasiliaDate(new Date());
 let S={exam:add(today,30),done:{}};
 try{const r=localStorage.getItem('plano-fiscal');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 const save=()=>{try{localStorage.setItem('plano-fiscal',JSON.stringify(S))}catch(e){}};
+S.log=S.log||{};S.lap=S.lap||{};S.tm=S.tm||{st:'idle',t0:0,acc:0};S.pm=S.pm||{on:true,ph:'focus',n:0,long:20,end:0,left:1500,run:false};
 if(!S.seeded){['esp-0','esp-1','por-1','por-4','por-5'].forEach(k=>{if(!S.done[k])S.done[k]={d:today,r:[0,0,0,0]}});S.seeded=1;save()}
 if(!S.p1){S.pin=S.pin||{};if(!S.done['rlg-1'])S.pin['rlg-1']=today;S.p1=1;save()}
 if(!S.p2){S.pin={};if(!S.done['rlg-1'])S.pin['rlg-1']=today;S.p2=1;save()}
@@ -141,7 +188,7 @@ function model(){
    if(pn){const pd=pn<today?today:pn;if(diff(pd,ex)>=1){g(pd).n.push({k,t,m});IV.forEach((v,r)=>{const dd=add(pd,v);if(diff(dd,ex)>=1)g(dd).r.push({t,m,r})})}return}
    q.push({k,t,m,key:((m.o.indexOf(i)+.5)/m.t.length)*(m.id==='esp'?.85:1)});return}
   g(e.d).n.push({k,t,m});
-  IV.forEach((v,r)=>{const reviewed=e.r&&e.r[r],due=add(e.d,v);if(reviewed){const completedDay=validISO(reviewed)?reviewed:due;g(completedDay).r.push({t,m,r,k,done:true});return}const moved=S.rpin&&S.rpin[k+'-'+r];let dd=validISO(moved)?moved:due;const late=dd<today;if(late)dd=today;if(diff(dd,ex)>=1)g(dd).r.push({t,m,r,k,late})})}));
+  IV.forEach((v,r)=>{if(e.r[r])return;let dd=add(e.d,v);if(dd<today)dd=today;if(diff(dd,ex)>=1)g(dd).r.push({t,m,r,k,late:add(e.d,v)<today})})}));
  q.sort((a,b)=>a.key-b.key);
  q.forEach((x,j)=>{const day=add(today,Math.floor(j*W/q.length));g(day).n.push(x);
   IV.forEach((v,r)=>{const dd=add(day,v);if(diff(dd,ex)>=1)g(dd).r.push({t:x.t,m:x.m,r})})});
@@ -168,9 +215,9 @@ function cal(){
  else if(left<0)dt2+='<div class="rr">Esta data é depois da prova.</div>';
  else{
   if(x.r.length){dt2+='<div class="rr" style="margin-top:6px"><b>↻ Revisões do dia</b> · releia o resumo e faça de 5 a 10 questões de cada</div>';
-   x.r.slice().sort((a,b)=>a.m.id<b.m.id?-1:1).forEach(r=>{dt2+=`<div class="ti">${r.k?`<button class="ck ${r.done?'on':''}" data-a="rev" data-k="${r.k}" data-i="${r.r}" data-day="${selDay}" aria-label="${r.done?'Desmarcar revisão':'Marcar revisão como feita'}">${r.done?'✓':''}</button>`:'<span style="width:18px;flex:none;text-align:center;color:var(--mu)">○</span>'}<span style="flex:1;color:${r.m.c}">${REV[r.r]}: ${r.t}${r.done?' <i class="lbl">(feita)</i>':r.late?' <i class="lbl">(atrasada)</i>':r.k?'':' <i class="lbl">(prevista)</i>'}</span>${r.k&&!r.done&&add(today,1)!==selDay&&diff(add(today,1),ex)>=1?`<button class="ch" data-a="rpin" data-k="${r.k}" data-i="${r.r}" data-day="${add(today,1)}">📌 estudar amanhã</button>`:''}</div>`})}
+   x.r.slice().sort((a,b)=>a.m.id<b.m.id?-1:1).forEach(r=>{dt2+=`<div class="ti">${r.k?`<button class="ck" data-a="rev" data-k="${r.k}" data-i="${r.r}" aria-label="Revisão feita"></button>`:'<span style="width:18px;flex:none;text-align:center;color:var(--mu)">○</span>'}<span style="color:${r.m.c}">${REV[r.r]}: ${r.t}${r.late?' <i class="lbl">(atrasada)</i>':r.k?'':' <i class="lbl">(prevista)</i>'}</span></div>`})}
   if(x.n.length)dt2+='<div class="rr" style="margin-top:6px"><b>📖 Estudo do dia</b></div>';
-  dt2+=x.n.map(a=>`<div class="ti"><button class="ck ${S.done[a.k]?'on':''}" data-a="st" data-k="${a.k}" data-day="${selDay}">${S.done[a.k]?'✓':''}</button><span style="flex:1;color:${a.m.c}">${a.t}</span>${S.done[a.k]||left<=0?'':`${selDay>today?`<button class="ch" data-a="pin" data-k="${a.k}" data-day="${today}">📌 estudar hoje</button>`:''}${add(today,1)!==selDay&&diff(add(today,1),ex)>=1?`<button class="ch" data-a="pin" data-k="${a.k}" data-day="${add(today,1)}">📌 estudar amanhã</button>`:''}`}</div>`).join('');
+  dt2+=x.n.map(a=>`<div class="ti"><button class="ck ${S.done[a.k]?'on':''}" data-a="st" data-k="${a.k}">${S.done[a.k]?'✓':''}</button><span style="flex:1;color:${a.m.c}">${a.t}</span>${S.done[a.k]||left<=0||selDay<=today?'':`<button class="ch" data-a="pin" data-k="${a.k}" data-day="${today}">📌 estudar hoje</button>`}</div>`).join('');
   if(left<=7)dt2+=`<div class="fin">🎯 ${F[left-1]}</div>`;
   if(!x.n.length&&!x.r.length&&left>7)dt2+='<div class="rr">Dia livre: consolide resumos e releia seu caderno de erros.</div>';
   const we=[0,6].includes(dt(selDay).getDay()),tk=(id,txt)=>`<div class="ti" style="margin-top:4px"><button class="ck ${S.tk&&S.tk[id]?'on':''}" data-a="tk" data-k="${id}">${S.tk&&S.tk[id]?'✓':''}</button><span>${txt}</span></div>`;
@@ -201,9 +248,9 @@ function render(){
  $('#rev').textContent=due.length;
  $('#qs').textContent=Object.keys(S.tk||{}).reduce((a,k)=>a+(k[0]==='q'?20:35),0);
  const left=Math.max(1,days-7),rem=tot-dn;
- $('#meta').textContent=rem?Math.ceil(rem/left):'✓';
+ $('#meta').textContent=rem?Math.ceil(rem/left):'✓';META=rem?Math.ceil(rem/left):0;
  $('#metal').textContent=rem?'tópicos novos por dia':'conteúdo concluído!';
- $('#exam').value=S.exam;cal();
+ $('#exam').value=S.exam;cal();side();perf();
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;
@@ -211,21 +258,54 @@ document.addEventListener('click',e=>{
  if(b.dataset.a==='mo'){const [y,m]=calM.split('-').map(Number),d=new Date(y,m-1+(+b.dataset.d),1);calM=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');cal();return}
  if(b.dataset.a==='tk'){S.tk=S.tk||{};if(S.tk[k])delete S.tk[k];else S.tk[k]=1;save();render();return}
  if(b.dataset.a==='reset'){S.pin={};save();render();return}
- if(b.dataset.a==='rpin'){S.rpin=S.rpin||{};S.rpin[k+'-'+b.dataset.i]=b.dataset.day;save();render();return}
  if(b.dataset.a==='pin'){
   const plan=model();
   if(plan){S.pin=S.pin||{};Object.entries(plan.M).forEach(([day,entry])=>entry.n.forEach(item=>{if(!S.done[item.k]&&!Object.prototype.hasOwnProperty.call(S.pin,item.k))S.pin[item.k]=day}))}
   S.pin=S.pin||{};S.pin[k]=b.dataset.day;save();render();return
  }
  if(b.dataset.a==='sel'){selDay=b.dataset.day;cal();return}
- if(b.dataset.a==='st'){if(S.done[k])delete S.done[k];else S.done[k]={d:validISO(b.dataset.day)?b.dataset.day:today,r:[0,0,0,0]}}
- else{const r=S.done[k].r,i=+b.dataset.i;r[i]=r[i]?0:(validISO(b.dataset.day)?b.dataset.day:today)}
+ if(b.dataset.a==='st'){if(S.done[k])delete S.done[k];else{const tot=dayTotal(),sec=tot>0?Math.max(0,Math.round(tot-(S.lap[today]||0))):0;S.lap[today]=tot;S.done[k]={d:today,r:[0,0,0,0],sec};const [mi,ix]=k.split('-'),tp=D.find(x=>x.id===mi).t[ix],n=Object.values(S.done).filter(e=>e.d===today).length;MSG=`✅ “${tp}” concluído${sec>=60?' em '+dur(sec):''}. Já são ${n} hoje.`}}
+ else{const r=S.done[k].r,i=+b.dataset.i;r[i]=r[i]?0:today}
  save();render();
 });
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.id)open[d.dataset.id]=d.open},true);
 $('#exam').addEventListener('change',e=>{if(e.target.value){S.exam=e.target.value;save();render()}});
-$('#bk').onclick=()=>{try{const b=new Blob([JSON.stringify(S)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='progresso-plano-estudos.json';a.click()}catch(e){}};
-$('#im').onchange=e=>{const input=e.currentTarget,f=input.files&&input.files[0],status=$('#imstatus');if(!f)return;status.textContent='Lendo arquivo…';const r=new FileReader();r.onerror=()=>{status.textContent='Não foi possível ler o arquivo. Tente selecionar o backup novamente.';input.value=''};r.onload=()=>{try{let o=JSON.parse(String(r.result||'').replace(/^\uFEFF/,''));if(o&&typeof o==='object'&&!Array.isArray(o)){if(o.progress&&typeof o.progress==='object')o=o.progress;else if(o.state&&typeof o.state==='object')o=o.state}if(!o||typeof o!=='object'||Array.isArray(o)||!o.done||typeof o.done!=='object'||Array.isArray(o.done))throw new Error('Esse arquivo não parece ser um backup de progresso do plano.');const keys=new Set(D.flatMap(m=>m.t.map((_,i)=>m.id+'-'+i))),done={};for(const [key,value] of Object.entries(o.done)){if(!keys.has(key))continue;if(value===true){done[key]={d:today,r:[0,0,0,0]};continue}if(!value||typeof value!=='object'||Array.isArray(value))continue;const d=validISO(value.d)?value.d:today,review=Array.isArray(value.r)?value.r:[];done[key]={...value,d,r:IV.map((v,i)=>{const x=review[i];return x===true?add(d,v):validISO(x)?x:0})}}if(Object.keys(o.done).length&&!Object.keys(done).length)throw new Error('Este backup não contém matérias reconhecidas nesta versão do plano.');const restored={exam:S.exam,done};for(const key of ['exam','pin','rpin','tk','hide','seen','p1','p2'])if(Object.prototype.hasOwnProperty.call(o,key))restored[key]=o[key];if(!validISO(restored.exam))restored.exam=S.exam;if(restored.pin&&typeof restored.pin==='object'&&!Array.isArray(restored.pin)){const pin={};for(const [key,value] of Object.entries(restored.pin))if(keys.has(key)&&validISO(value))pin[key]=value;restored.pin=pin}else restored.pin={};if(restored.rpin&&typeof restored.rpin==='object'&&!Array.isArray(restored.rpin)){const rpin={};for(const [key,value] of Object.entries(restored.rpin)){const i=key.lastIndexOf('-'),topic=key.slice(0,i),review=Number(key.slice(i+1));if(keys.has(topic)&&Number.isInteger(review)&&review>=0&&review<IV.length&&validISO(value))rpin[key]=value}restored.rpin=rpin}else restored.rpin={};if(!restored.tk||typeof restored.tk!=='object'||Array.isArray(restored.tk))restored.tk={};restored.seeded=1;S=restored;save();render();status.textContent='Progresso importado com sucesso.'}catch(x){status.textContent=x.message||'Arquivo inválido. Selecione um backup JSON exportado pelo plano.'}finally{input.value=''}};r.readAsText(f,'UTF-8')};
+let PEND=null;
+const okD=x=>/^\d{4}-\d{2}-\d{2}$/.test(x);
+const validKey=k=>{const [i,n]=String(k).split('-'),m=D.find(x=>x.id===i);return !!m&&/^\d+$/.test(n)&&+n<m.t.length};
+function bm(t,err){const e=$('#bkmsg');e.textContent=t;e.style.color=err?'#dc2626':'var(--ok)'}
+function clean(o){
+ if(!o||typeof o!=='object'||!o.done||typeof o.done!=='object')return null;
+ const r={done:{},tk:{},log:{},lap:{},pin:{},exam:okD(o.exam)?o.exam:null};
+ Object.keys(o.done).forEach(k=>{const e=o.done[k];if(validKey(k)&&e&&okD(e.d))r.done[k]={d:e.d,r:[0,1,2,3].map(i=>e.r&&okD(e.r[i])?e.r[i]:0),sec:Math.max(0,+e.sec||0)}});
+ Object.keys(o.tk||{}).forEach(k=>{if(/^[qs]-\d{4}-\d{2}-\d{2}$/.test(k)&&o.tk[k])r.tk[k]=1});
+ Object.keys(o.log||{}).forEach(d=>{if(okD(d)&&o.log[d]&&+o.log[d].sec>0)r.log[d]={sec:Math.round(+o.log[d].sec)}});
+ Object.keys(o.lap||{}).forEach(d=>{if(okD(d)&&+o.lap[d]>=0)r.lap[d]=+o.lap[d]});
+ Object.keys(o.pin||{}).forEach(k=>{if(validKey(k)&&okD(o.pin[k]))r.pin[k]=o.pin[k]});
+ return r}
+const bkData=()=>JSON.stringify({_v:2,_at:new Date().toISOString(),exam:S.exam,done:S.done,tk:S.tk||{},log:S.log,lap:S.lap,pin:S.pin||{}});
+function parseBk(txt){
+ let o;try{o=JSON.parse(txt)}catch(e){bm('Arquivo inválido: isso não é um backup do plano de estudos.',1);return}
+ const c=clean(o);if(!c){bm('Arquivo inválido: não encontrei o histórico de estudo nele.',1);return}
+ PEND=c;$('#bkpv').hidden=false;
+ $('#bkpvt').textContent=`Backup lido: ${Object.keys(c.done).length} tópicos concluídos, ${Object.keys(c.log).length} dias com tempo registrado e ${Object.keys(c.tk).length} tarefas de questões ou simulados. O que fazer?`;bm('')}
+function applyBk(mode){
+ const c=PEND;if(!c)return;
+ if(mode==='replace'){S.done=c.done;S.tk=c.tk;S.log=c.log;S.lap=c.lap;S.pin=c.pin;if(c.exam)S.exam=c.exam}
+ else{
+  Object.keys(c.done).forEach(k=>{const a=S.done[k],b=c.done[k];S.done[k]=a?{d:a.d<b.d?a.d:b.d,r:a.r.map((x,i)=>x||b.r[i]),sec:a.sec||b.sec||0}:b});
+  Object.assign(S.tk=S.tk||{},c.tk);
+  Object.keys(c.log).forEach(d=>{S.log[d]={sec:Math.max(secs(d),c.log[d].sec)}});
+  Object.keys(c.lap).forEach(d=>{S.lap[d]=Math.max(S.lap[d]||0,c.lap[d])});
+  S.pin=Object.assign({},c.pin,S.pin||{})}
+ PEND=null;$('#bkpv').hidden=true;save();render();
+ bm(mode==='replace'?'Histórico substituído pelo backup.':'Backup mesclado com o seu histórico atual.')}
+$('#bk').onclick=()=>{try{const u=URL.createObjectURL(new Blob([bkData()],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=`progresso-plano-estudos-${today}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);bm('Backup exportado. Guarde o arquivo em um lugar seguro.')}catch(e){bm('Não consegui baixar o arquivo neste navegador. Use “Copiar backup”.',1)}};
+$('#bkc').onclick=async()=>{const t=bkData();try{await navigator.clipboard.writeText(t)}catch(e){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy')}catch(_){}x.remove()}bm('Código copiado. No outro aparelho, use “Colar backup”.')};
+$('#bkp').onclick=()=>{$('#bkt').hidden=!$('#bkt').hidden};
+$('#bkl').onclick=()=>{const v=$('#bktx').value.trim();if(!v){bm('Cole o código do backup primeiro.',1);return}parseBk(v)};
+$('#im').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>parseBk(String(r.result));r.onerror=()=>bm('Não consegui ler o arquivo.',1);r.readAsText(f)};
+$('#bkm').onclick=()=>applyBk('merge');$('#bkr').onclick=()=>applyBk('replace');$('#bkx').onclick=()=>{PEND=null;$('#bkpv').hidden=true;bm('Importação cancelada.')};
 const Q=["Um tópico por vez, um dia por vez: assim se passa em concurso.","Constância vence talento quando o talento não estuda.","Hoje você estuda, no dia da prova você colhe.","Quem estuda hoje o que os outros adiam passa amanhã.","Não precisa ser perfeito, precisa ser constante.","A vaga é de quem não desistiu na semana mais difícil.","Cansou? Descanse, mas não desista.","Cada página lida é uma questão a menos errada.","Disciplina é fazer mesmo sem vontade.","Seu futuro agradece cada hora de estudo de hoje.","Foque no processo, o resultado vem junto.","Você já começou, e isso já é metade do caminho.","Pequenos avanços diários viram grandes aprovações.","O que você estuda hoje é o que você acerta na prova.","Mais um dia, mais um passo rumo à posse.","Tem alguém passando com uma rotina igual à sua. Continue.","Revisar é o que transforma estudo em memória.","Não é sorte, é preparo.","A prova é um dia; o preparo é o que você faz agora.","Respire fundo e volte ao caderno: você consegue.","Quem persiste, aprova.","Hoje é dia de somar pontos para a sua aprovação.","Erros nos simulados hoje são acertos na prova.","Seu esforço de agora é o orgulho do seu futuro.","Uma questão de cada vez, um dia de cada vez.","Não compare seu começo com o meio de ninguém.","O cansaço passa, a aprovação fica.","Vale a pena cada minuto dedicado ao seu sonho.","Quem tem um objetivo claro encontra tempo para estudar.","Você não está atrasado, está no seu ritmo. Continue.","Estude como quem já tem a vaga garantida.","Foco total por 50 minutos: o resto espera.","A aprovação é construída em dias comuns como hoje.","Menos desculpas, mais questões resolvidas.","Se fosse fácil, qualquer um passaria. Você vai.","Cada revisão fortalece o que você já aprendeu.","Hoje você está mais preparado do que ontem.","Sonhe grande e estude em dobro.","Confie no processo e no seu plano.","Boas notas começam com bons hábitos.","O melhor momento para estudar é agora.","Desistir não é opção quando o sonho é grande.","Sua dedicação de hoje tem endereço: a posse.","Estudar é investir em você mesmo.","Tropeçou num assunto? Releia, refaça, avance.","Quem revisa não esquece.","Seja hoje a pessoa que a aprovação exige.","O esforço é temporário, a conquista é para a vida.","Você já superou dias difíceis, mais um não vai te parar.","Mantenha o ritmo: a reta final é de quem não parou.","Hoje é um bom dia para fazer o seu melhor.","Um pouco todo dia vale mais que muito de vez em quando.","Seu nome na lista de aprovados começa nesta sessão de estudo.","Nada substitui a prática: resolva questões.","Continue, você está mais perto do que imagina.","Concentração agora, comemoração depois.","Transforme a ansiedade em estudo.","A vaga tem o seu nome, vá buscar.","Quem estuda com propósito aprende mais rápido.","Dê seu melhor hoje e durma em paz.","Grandes conquistas pedem pequenos esforços repetidos.","Não pare agora: o hábito que você criou está funcionando.","Uma sessão de estudo hoje alivia a ansiedade de amanhã.","Respeite seu descanso, mas honre seu compromisso.","Acredite no seu potencial: você aprende rápido.","A diferença entre sonhar e conquistar é o estudo diário.","Faça hoje o que o você do futuro vai agradecer.","Seus resultados são consequência da sua rotina.","Cada tópico concluído é uma vitória. Celebre.","Siga firme: Contagem espera por você."];
 const PA=['Cada tópico estudado','Cada revisão feita','Cada questão resolvida','Cada hora de foco','Cada página lida','Cada erro corrigido','Cada dia de constância','Cada resumo revisado','Cada simulado feito','Cada pequeno esforço'];
 const PB=['aproxima você da sua aprovação.','vale mais do que o desânimo de hoje.','constrói a vaga que será sua.','pesa a seu favor no dia da prova.','é um passo que ninguém tira de você.','prova que você é capaz.','vira confiança na hora da prova.','mantém seu sonho de pé.','transforma esforço em resultado.','te deixa um dia mais preparado.'];
@@ -245,6 +325,140 @@ function pop(){
  o.querySelector('#ph').onclick=()=>{S.hide=today;save();cl()};
  o.addEventListener('click',e=>{if(e.target===o)cl()});
  o.querySelector('#pc').focus();
+}
+let META=0,MSG='',view='plan';
+const secs=d=>(S.log[d]&&S.log[d].sec)||0;
+function elapsed(){const t=S.tm,p=S.pm;let e=Date.now();if(p.on&&p.run&&p.ph==='focus')e=Math.min(e,p.end);return t.acc+(t.st==='run'?Math.max(0,(e-t.t0)/1000):0)}
+const dayTotal=()=>secs(today)+elapsed();
+const sec2=d=>secs(d)+(d===today?elapsed():0);
+const hms=x=>{x=Math.floor(x);return [Math.floor(x/3600),Math.floor(x/60)%60,x%60].map(v=>String(v).padStart(2,'0')).join(':')};
+const dur=x=>{const m=Math.round(x/60);return m>=60?Math.floor(m/60)+'h'+String(m%60).padStart(2,'0'):m+'min'};
+const BT=document.title,PN={focus:'Foco',short:'Pausa curta',long:'Pausa longa'};
+const mmss=x=>{x=Math.ceil(x);return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
+const remaining=()=>{const p=S.pm;return p.run?Math.max(0,(p.end-Date.now())/1000):p.left};
+const phMin=()=>{const p=S.pm;return p.ph==='focus'?25:p.ph==='short'?5:p.long};
+function tick(){const p=S.pm;if(p.on&&p.run&&remaining()<=0){phaseEnd();return}
+ $('#sclk').textContent=p.on?mmss(remaining()):hms(elapsed());$('#stoday').textContent=dur(dayTotal());
+ if(p.on){$('#pbar').style.width=Math.min(100,(1-remaining()/(phMin()*60))*100)+'%';document.title=p.run?`${mmss(remaining())} · ${PN[p.ph]} – Plano de Estudos`:BT}else document.title=BT}
+function pmUI(){
+ const p=S.pm,t=S.tm,sd=$('#side');
+ $('#pon').checked=p.on;$('#plg').value=p.long;$('#ssnd').textContent=S.snd===false?'🔇':'🔊';
+ sd.classList.toggle('run',p.on?p.run:t.st==='run');sd.classList.toggle('fo',p.on&&p.ph==='focus');sd.classList.toggle('br',p.on&&p.ph!=='focus');
+ $('#pdots').classList.toggle('nop',!p.on);$('#pbw').classList.toggle('nop',!p.on);
+ if(!p.on)return;
+ const full=p.left>=phMin()*60,fresh=!p.run&&full&&t.st==='idle'&&p.n===0&&p.ph==='focus',sf=p.run?'':(full?' · pronto':' · pausado');
+ $('#sst').textContent=p.ph==='focus'?(fresh?'🍅 Pronto para o ciclo 1 de 4':`🍅 Foco · ciclo ${p.n+1} de 4${sf}`):`${p.ph==='short'?'☕':'🌴'} ${PN[p.ph]}${sf}`;
+ $('#sgo').textContent=(!p.run&&!full)?'Retomar':'Iniciar';$('#sgo').disabled=p.run;$('#spa').disabled=!p.run;$('#sstop').disabled=fresh;
+ $('#pdots').innerHTML=[0,1,2,3].map(i=>`<i class="${i<p.n?'f':(p.ph==='focus'&&i===p.n?'c':'')}"></i>`).join('');
+}
+function side(){side0();pmUI()}
+function side0(){
+ const t=S.tm,td=Object.values(S.done).filter(e=>e.d===today),ws=td.filter(e=>e.sec);
+ $('#sst').textContent=t.st==='run'?'● Estudando':t.st==='pause'?'⏸ Pausado':'Parado';
+ $('#sgo').textContent=t.st==='pause'?'Retomar':'Iniciar';$('#sgo').disabled=t.st==='run';
+ $('#spa').disabled=t.st!=='run';$('#sstop').disabled=t.st==='idle';
+ $('#sdone').textContent=td.length;
+ $('#savg').textContent=ws.length?dur(ws.reduce((a,e)=>a+e.sec,0)/ws.length):'–';
+ $('#sbar').style.width=(META?Math.min(100,td.length/META*100):0)+'%';
+ $('#smeta').textContent=META?`${td.length} de ${META} tópicos (meta de hoje)`:'Conteúdo todo concluído!';
+ $('#smsg').textContent=MSG;
+ $('#smin').textContent=S.smin?'abrir':'recolher';
+ $('#side').classList.toggle('min',!!S.smin);document.body.classList.toggle('sp',!S.smin);
+ tick();
+}
+const ask=()=>{try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}};
+$('#sgo').onclick=()=>{const p=S.pm,t=S.tm,n=Date.now();
+ if(p.on){if(p.run)return;p.end=n+p.left*1000;p.run=true;if(p.ph==='focus'){if(t.st==='idle')t.acc=0;t.t0=n;t.st='run'}ask();save();side();return}
+ if(t.st==='idle')t.acc=0;t.t0=n;t.st='run';save();side()};
+$('#spa').onclick=()=>{const p=S.pm,t=S.tm;
+ if(p.on){if(!p.run)return;p.left=remaining();if(t.st==='run'){t.acc=elapsed();t.st='pause'}p.run=false;save();side();return}
+ if(t.st!=='run')return;t.acc=elapsed();t.st='pause';save();side()};
+$('#sstop').onclick=()=>{const p=S.pm;if(!p.on&&S.tm.st==='idle')return;const e=elapsed();
+ if(e>0){S.log[today]=S.log[today]||{sec:0};S.log[today].sec+=Math.round(e);MSG=`⏹ Sessão encerrada: ${dur(e)}. Hoje você já estudou ${dur(secs(today))}.`}
+ S.tm={st:'idle',t0:0,acc:0};p.ph='focus';p.n=0;p.run=false;p.left=1500;p.end=0;save();side();perf()};
+$('#pon').onchange=e=>{const p=S.pm;p.on=e.target.checked;p.run=false;p.ph='focus';p.n=0;p.left=1500;if(p.on&&S.tm.st==='run'){p.run=true;p.end=Date.now()+p.left*1000}save();side()};
+$('#plg').onchange=e=>{const p=S.pm;p.long=+e.target.value;if(p.ph==='long'&&!p.run)p.left=p.long*60;save();side()};
+$('#ssnd').onclick=()=>{S.snd=S.snd===false;save();side()};
+$('#smin').onclick=()=>{S.smin=!S.smin;save();side()};
+try{const wk=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(1),1000)'])));wk.onmessage=()=>tick();wk.onerror=()=>setInterval(tick,1000)}catch(e){setInterval(tick,1000)}
+document.addEventListener('visibilitychange',tick);
+document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll('.tb').forEach(x=>x.classList.toggle('on',x===b));$('#vplan').hidden=view!=='plan';$('#vperf').hidden=view!=='perf';perf();window.scrollTo(0,0)});
+function bars(v,lb,f,col,avg,al){
+ const W=640,H=180,pl=8,pb=22,pt=18,n=v.length,mx=Math.max(1,...v,avg||0),bw=(W-pl*2)/n;let g='';
+ v.forEach((x,i)=>{const h=(H-pb-pt)*x/mx,px=pl+i*bw+bw*.15,y=H-pb-h;
+  g+=`<rect x="${px}" y="${y}" width="${bw*.7}" height="${x?Math.max(h,2):0}" rx="4" style="fill:${col}"/>`;
+  if(x)g+=`<text x="${px+bw*.35}" y="${y-4}" text-anchor="middle">${f(x)}</text>`;
+  g+=`<text class="ax" x="${px+bw*.35}" y="${H-6}" text-anchor="middle">${lb[i]}</text>`});
+ if(avg){const y=H-pb-(H-pb-pt)*avg/mx;g+=`<line x1="${pl}" x2="${W-pl}" y1="${y}" y2="${y}" stroke-dasharray="4 4" style="stroke:var(--due)"/><text x="${W-pl}" y="${y-4}" text-anchor="end" style="fill:var(--due)">${al}</text>`}
+ return `<svg class="cs" viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`}
+function perf(){
+ if(view!=='perf')return;
+ const L=[];for(let i=13;i>=0;i--)L.push(add(today,-i));
+ const dn={},bs={};let tt=0,ts=0,tn=0,tot=0;
+ D.forEach(m=>{tot+=m.t.length;bs[m.id]={n:0,s:0,c:0};m.t.forEach((t,i)=>{const e=S.done[m.id+'-'+i];if(!e)return;tt++;dn[e.d]=(dn[e.d]||0)+1;bs[m.id].n++;if(e.sec){bs[m.id].s+=e.sec;bs[m.id].c++;ts+=e.sec;tn++}})});
+ const ks=new Set(Object.keys(S.log));ks.add(today);
+ const act=[...ks].filter(d=>sec2(d)>0).sort(),total=act.reduce((a,d)=>a+sec2(d),0),first=act[0]||today;
+ const avgS=act.length?total/act.length:0,avgA=total/(diff(first,today)+1),best=Math.max(0,...act.map(sec2));
+ let sk=0,d0=today;if(!(sec2(d0)>0||dn[d0]))d0=add(d0,-1);while(sec2(d0)>0||dn[d0]){sk++;d0=add(d0,-1)}
+ let r7=0;for(let i=0;i<7;i++)r7+=dn[add(today,-i)]||0;r7/=7;
+ const rem=tot-tt,lim=add(S.exam,-8),qn=Object.keys(S.tk||{}),qs=qn.reduce((a,k)=>a+(k[0]==='q'?20:35),0),sims=qn.filter(k=>k[0]==='s').length;
+ let fc;
+ if(!rem)fc='🎉 Todo o conteúdo novo já foi estudado. Agora é revisar e fazer simulados.';
+ else if(r7>0){const fin=add(today,Math.ceil(rem/r7));fc=fin<=lim?`✅ No ritmo dos últimos 7 dias (${r7.toFixed(1)} tópicos por dia) você termina o conteúdo novo em ${fmt(fin)}, dentro do prazo (${fmt(lim)}).`:`⚠️ No ritmo dos últimos 7 dias (${r7.toFixed(1)} tópicos por dia) você terminaria em ${fmt(fin)}, depois do prazo (${fmt(lim)}). Para fechar a tempo, o ideal é cerca de ${META} tópicos por dia.`}
+ else fc='Conclua alguns tópicos para ver a previsão de término.';
+ const st=[[dur(total),'tempo total estudado'],[dur(avgS),'média por dia estudado'],[dur(avgA),'média por dia (desde o 1º registro)'],[dur(best),'melhor dia'],[act.length,'dias estudados'],[sk+' 🔥','dias seguidos'],[tt+' de '+tot,'tópicos concluídos'],[act.length?(tt/act.length).toFixed(1):'–','tópicos por dia estudado'],[tn?dur(ts/tn):'–','tempo médio por tópico'],[qs,'questões resolvidas'],[sims,'simulados feitos']];
+ const w=Array(7).fill(0),wc=Array(7).fill(0);act.forEach(d=>{const k=dt(d).getDay();w[k]+=sec2(d)/60;wc[k]++});
+ const mf=v=>v>=60?(v/60).toFixed(1).replace('.0','')+'h':v+'m';
+ const sub=D.map(m=>{const b=bs[m.id],pc=Math.round(b.n/m.t.length*100);return `<div style="margin-bottom:12px"><div class="sh"><b style="color:${m.c}">${m.n}</b><span class="tag">${b.n}/${m.t.length} · ${b.c?dur(b.s/b.c)+' por tópico':'sem tempo registrado'}</span></div><div class="bar"><i style="width:${pc}%;background:${m.c}"></i></div></div>`}).join('');
+ $('#vperf').innerHTML=`<h1>Desempenho 📊</h1><p class="sub">Seus números de estudo até hoje</p>
+ <div class="card grid">${st.map(x=>`<div><div class="big" style="font-size:24px">${x[0]}</div><div class="lbl">${x[1]}</div></div>`).join('')}</div>
+ <div class="card"><h2>🎯 Previsão de término</h2><div>${fc}</div></div>
+ <div class="card"><h2>Tempo de estudo por dia (últimos 14 dias)</h2>${bars(L.map(d=>Math.round(sec2(d)/60)),L.map(d=>d.slice(8)),mf,'var(--ac)',Math.round(avgS/60),'média')}</div>
+ <div class="card"><h2>Tópicos concluídos por dia (últimos 14 dias)</h2>${bars(L.map(d=>dn[d]||0),L.map(d=>d.slice(8)),String,'var(--ok)',META,'meta')}</div>
+ <div class="card"><h2>Tempo médio por dia da semana</h2>${bars(w.map((v,i)=>wc[i]?Math.round(v/wc[i]):0),WD,mf,'var(--due)',0,'')}</div>
+ <div class="card"><h2>Progresso por matéria</h2>${sub}</div>
+ <div class="card how">O tempo só é contado enquanto o cronômetro do painel lateral está ligado. O tempo por tópico é o intervalo entre um tópico concluído e o seguinte no mesmo dia.</div>`;
+}
+let AC=null;
+function au(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+function tn(f,t0,d,v,ty){const c=au();if(!c||S.snd===false)return;const o=c.createOscillator(),g=c.createGain(),s0=c.currentTime+t0;o.type=ty||'sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,s0);g.gain.linearRampToValueAtTime(v||.12,s0+.01);g.gain.exponentialRampToValueAtTime(.0001,s0+d);o.connect(g);g.connect(c.destination);o.start(s0);o.stop(s0+d+.05)}
+const SFX={click:()=>tn(700,0,.05,.06,'triangle'),off:()=>tn(400,0,.06,.06,'triangle'),start:()=>{tn(523,0,.12);tn(784,.1,.18)},pause:()=>{tn(659,0,.12);tn(440,.1,.18)},stop:()=>{tn(440,0,.12);tn(330,.1,.12);tn(262,.2,.22)},done:()=>{tn(523,0,.1);tn(659,.09,.1);tn(784,.18,.22)},alarm:()=>{for(let i=0;i<3;i++){tn(988,i*.45,.18,.15,'square');tn(740,i*.45+.2,.18,.15,'square')}},alarm2:()=>{[523,659,784,1047].forEach((f,i)=>tn(f,i*.18,.3,.16))}};
+const sfx=k=>{try{SFX[k]()}catch(e){}};
+function ripple(e,b,c){const r=document.createElement('span'),q=b.getBoundingClientRect();r.className='rp '+c;r.style.left=((e.clientX||q.left+q.width/2)-6)+'px';r.style.top=((e.clientY||q.top+q.height/2)-6)+'px';document.body.appendChild(r);setTimeout(()=>r.remove(),600)}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,summary,.cd');if(!b||b.closest('#al'))return;
+ const a=b.dataset.a,on=b.classList.contains('on')||b.classList.contains('ok');let k='click';
+ if(b.id==='sgo')k='start';else if(b.id==='spa')k='pause';else if(b.id==='sstop')k='stop';
+ else if(b.classList.contains('ck')||a==='rev'||a==='tk')k=on?'off':'done';
+ sfx(k);ripple(e,b,k==='done'?'ok':'')},true);
+let alT=0,tiT=0;
+function closeAl(){['al','fl'].forEach(i=>{const x=document.getElementById(i);if(x)x.remove()});clearInterval(alT);clearInterval(tiT);tick()}
+function alarm(ti,ms,nx,snd){
+ closeAl();sfx(snd);
+ const f=document.createElement('div');f.id='fl';document.body.appendChild(f);setTimeout(()=>f.remove(),3800);
+ const o=document.createElement('div');o.className='mo';o.id='al';o.style.zIndex=60;o.setAttribute('role','alertdialog');
+ o.innerHTML=`<div class="mb"><div class="shk">${[...ti][0]}</div><p style="margin:6px 0">${ti}</p><div class="how" style="margin-bottom:16px">${ms}</div><div class="mr"><button class="bt p" id="aln">${nx}</button><button class="bt" id="alx">Agora não</button></div></div>`;
+ document.body.appendChild(o);
+ o.querySelector('#aln').onclick=()=>{closeAl();$('#sgo').click()};
+ o.querySelector('#alx').onclick=closeAl;
+ let n=0;alT=setInterval(()=>{if(++n>3)clearInterval(alT);else sfx(snd)},8000);
+ let bl=1;tiT=setInterval(()=>{document.title=bl?'⏰ '+ti:BT;bl=!bl},800);
+ try{if(document.hidden&&'Notification' in window&&Notification.permission==='granted')new Notification(ti,{body:ms})}catch(e){}
+}
+function phaseEnd(){
+ const p=S.pm,t=S.tm;let ti,ms,nx;
+ if(p.ph==='focus'){
+  if(t.st==='run'){t.acc+=Math.max(0,(Math.min(Date.now(),p.end)-t.t0)/1000);t.st='pause'}
+  p.n++;const lg=p.n>=4;p.ph=lg?'long':'short';p.left=(lg?p.long:5)*60;
+  ti=lg?'🎉 4 ciclos concluídos!':'🍅 Foco concluído!';
+  ms=lg?`Mandou bem! Faça uma pausa longa de ${p.long} minutos: levante, caminhe e descanse a cabeça.`:`Ciclo ${p.n} de 4 feito. Pausa de 5 minutos: levante, beba água e descanse os olhos.`;
+  nx=lg?`Iniciar pausa de ${p.long} min`:'Iniciar pausa de 5 min';
+ }else{
+  const lg=p.ph==='long';if(lg)p.n=0;p.ph='focus';p.left=1500;
+  ti=lg?'🌴 Pausa longa terminou!':'☕ Pausa terminou!';
+  ms=lg?'Novo conjunto: ciclo 1 de 4. Vamos focar!':`Hora do ciclo ${p.n+1} de 4. 25 minutos de foco total.`;
+  nx='Iniciar foco de 25 min'}
+ p.run=false;p.end=0;save();side();alarm(ti,ms,nx,p.ph==='focus'?'alarm2':'alarm');
 }
 render();pop();
 const brDateTime=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
