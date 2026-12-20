@@ -168,6 +168,7 @@ S.pin=S.pin||{};S.rpin=S.rpin||{};
 if(!S.seeded){['esp-0','esp-1','por-1','por-4','por-5'].forEach(k=>{if(!S.done[k])S.done[k]={d:today,r:[0,0,0,0]}});S.seeded=1;save()}
 if(!S.p1){S.pin=S.pin||{};if(!S.done['rlg-1'])S.pin['rlg-1']=today;S.p1=1;save()}
 if(!S.p2){S.pin={};if(!S.done['rlg-1'])S.pin['rlg-1']=today;S.p2=1;save()}
+if(S.planVersion===3){S.pin={};delete S.planVersion;save()}
 const open={};
 const F=['Véspera: só leitura leve dos resumos e descanso 😴','Revise seu caderno de erros e os pontos fracos','Simulado completo cronometrado (45 questões)','Específicos: leis ambientais, procedimentos e fiscalização','Raciocínio Lógico: refaça as questões que errou','Português: gramática e interpretação com questões','Específicos: leis urbanísticas (Plano Diretor, Posturas, Obras)'];
 const WD=['dom','seg','ter','qua','qui','sex','sáb'];
