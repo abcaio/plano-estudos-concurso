@@ -176,13 +176,14 @@ const WD=['dom','seg','ter','qua','qui','sex','sáb'];
 const REV=['1ª revisão','2ª revisão','3ª revisão','4ª revisão'];
 let calM=today.slice(0,7),selDay=today;
 function model(){
- const ex=S.exam,days=diff(today,ex),M={};
+ const start=typeof S.planStart==='string'&&S.planStart>today?S.planStart:today;
+ const ex=S.exam,days=diff(start,ex),M={};
  if(days<1)return null;
  const g=d=>M[d]=M[d]||{n:[],r:[]};
  const W=Math.max(1,days-7),q=[];
  D.forEach(m=>m.t.forEach((t,i)=>{const k=m.id+'-'+i,e=S.done[k];
   if(!e){const pn=S.pin&&S.pin[k];
-   if(pn){const pd=pn<today?today:pn;if(diff(pd,ex)>=1){g(pd).n.push({k,t,m});IV.forEach((v,r)=>{const dd=add(pd,v);if(diff(dd,ex)>=1)g(dd).r.push({t,m,r})})}return}
+   if(pn){const pd=pn<start?start:pn;if(diff(pd,ex)>=1){g(pd).n.push({k,t,m});IV.forEach((v,r)=>{const dd=add(pd,v);if(diff(dd,ex)>=1)g(dd).r.push({t,m,r})})}return}
    q.push({k,t,m,key:((m.o.indexOf(i)+.5)/m.t.length)*(m.id==='esp'?.85:1)});return}
   g(e.d).n.push({k,t,m});
   let previousReviewDay=e.d;
@@ -198,13 +199,14 @@ function model(){
    let dd=typeof moved==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(moved)?moved:due;
    const nextAllowed=add(previousReviewDay,1);
    if(dd<nextAllowed)dd=nextAllowed;
+   if(dd<start)dd=start;
    const late=dd<today;
    if(late)dd=today;
    if(diff(dd,ex)>=1)g(dd).r.push({t,m,r,k,late});
    previousReviewDay=dd;
   })}));
  q.sort((a,b)=>a.key-b.key);
- q.forEach((x,j)=>{const day=add(today,Math.floor(j*W/q.length));g(day).n.push(x);
+ q.forEach((x,j)=>{const day=add(start,Math.floor(j*W/q.length));g(day).n.push(x);
   IV.forEach((v,r)=>{const dd=add(day,v);if(diff(dd,ex)>=1)g(dd).r.push({t:x.t,m:x.m,r})})});
  return {M,days,W,nq:q.length};
 }
@@ -277,7 +279,7 @@ document.addEventListener('click',e=>{
  const k=b.dataset.k;
  if(b.dataset.a==='mo'){const [y,m]=calM.split('-').map(Number),d=new Date(y,m-1+(+b.dataset.d),1);calM=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');cal();return}
  if(b.dataset.a==='tk'){S.tk=S.tk||{};if(S.tk[k])delete S.tk[k];else S.tk[k]=1;save();render();return}
- if(b.dataset.a==='reset'){S.pin={};S.rpin={};save();render();return}
+ if(b.dataset.a==='reset'){S.pin={};S.rpin={};S.planStart=add(today,1);freezePlan();save();render();return}
  if(b.dataset.a==='rpin'){S.rpin=S.rpin||{};S.rpin[k+'-'+b.dataset.i]=b.dataset.day;save();render();return}
  if(b.dataset.a==='pin'){
   freezePlan();
