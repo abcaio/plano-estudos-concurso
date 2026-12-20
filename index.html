@@ -129,7 +129,7 @@ svg.cs{width:100%;height:auto}svg.cs text{font:11px system-ui,sans-serif;fill:va
  <ul>
   <li><b>Estude na ordem.</b> Os tópicos de cada matéria estão numerados na ordem recomendada, dos fundamentos para os detalhes. O calendário já diz o que fazer em cada dia: <b>primeiro as revisões das matérias anteriores, depois o estudo novo do dia</b>.</li>
   <li><b>Terminou um tópico? Marque o quadradinho ✓.</b> Isso soma no seu progresso e liga as revisões daquele tópico.</li>
-  <li><b>As revisões (1ª, 2ª, 3ª e 4ª):</b> estudar uma vez só não basta, porque esquecemos rápido. Cada tópico concluído volta para você 4 vezes: <b>1 dia depois, 3 dias depois, 7 dias depois e 14 dias depois</b>. A cada revisão, a lembrança dura mais.</li>
+  <li><b>As revisões (1ª, 2ª, 3ª e 4ª):</b> estudar uma vez só não basta, porque esquecemos rápido. Cada tópico concluído volta para você 4 vezes: <b>1 dia depois, 3 dias depois, 7 dias depois e 14 dias depois</b>. A cada revisão, a lembrança dura mais. Se atrasar ou adiar uma revisão, o calendário ajusta as seguintes para não juntar duas revisões do mesmo tópico no mesmo dia.</li>
   <li><b>Como revisar:</b> releia seu resumo e resolva de 5 a 10 questões do tópico (10 a 20 minutos). Depois marque a revisão como feita.</li>
   <li><b>Onde ver o que revisar:</b> selecione um dia no calendário; as revisões daquele dia aparecem antes do estudo novo. Na lista de tópicos, os botões 1ª, 2ª, 3ª e 4ª ficam <b>cinza</b> (ainda não chegou o dia), <b>laranja</b> (revisar hoje) ou <b>verdes ✓</b> (feita). No calendário, ● é tópico novo e ○ é revisão.</li>
   <li><b>Atrasou?</b> Sem problema: a revisão atrasada volta para a agenda de hoje, e o tópico não estudado volta para a fila do calendário.</li>
@@ -185,7 +185,24 @@ function model(){
    if(pn){const pd=pn<today?today:pn;if(diff(pd,ex)>=1){g(pd).n.push({k,t,m});IV.forEach((v,r)=>{const dd=add(pd,v);if(diff(dd,ex)>=1)g(dd).r.push({t,m,r})})}return}
    q.push({k,t,m,key:((m.o.indexOf(i)+.5)/m.t.length)*(m.id==='esp'?.85:1)});return}
   g(e.d).n.push({k,t,m});
-  IV.forEach((v,r)=>{const reviewed=e.r&&e.r[r],due=add(e.d,v);if(reviewed){const completedDay=typeof reviewed==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(reviewed)?reviewed:due;g(completedDay).r.push({t,m,r,k,done:true});return}const moved=S.rpin&&S.rpin[k+'-'+r];let dd=typeof moved==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(moved)?moved:due;const late=dd<today;if(late)dd=today;if(diff(dd,ex)>=1)g(dd).r.push({t,m,r,k,late})})}));
+  let previousReviewDay=e.d;
+  IV.forEach((v,r)=>{
+   const reviewed=e.r&&e.r[r],due=add(e.d,v);
+   if(reviewed){
+    const completedDay=typeof reviewed==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(reviewed)?reviewed:due;
+    g(completedDay).r.push({t,m,r,k,done:true});
+    if(completedDay>previousReviewDay)previousReviewDay=completedDay;
+    return;
+   }
+   const moved=S.rpin&&S.rpin[k+'-'+r];
+   let dd=typeof moved==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(moved)?moved:due;
+   const nextAllowed=add(previousReviewDay,1);
+   if(dd<nextAllowed)dd=nextAllowed;
+   const late=dd<today;
+   if(late)dd=today;
+   if(diff(dd,ex)>=1)g(dd).r.push({t,m,r,k,late});
+   previousReviewDay=dd;
+  })}));
  q.sort((a,b)=>a.key-b.key);
  q.forEach((x,j)=>{const day=add(today,Math.floor(j*W/q.length));g(day).n.push(x);
   IV.forEach((v,r)=>{const dd=add(day,v);if(diff(dd,ex)>=1)g(dd).r.push({t:x.t,m:x.m,r})})});
