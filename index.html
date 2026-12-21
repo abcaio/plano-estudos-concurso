@@ -338,7 +338,7 @@ function parseBk(txt){
  let o;try{o=JSON.parse(txt)}catch(e){bm('Arquivo inválido: isso não é um backup do plano de estudos.',1);return}
  const c=clean(o);if(!c){bm('Arquivo inválido: não encontrei o histórico de estudo nele.',1);return}
  PEND=c;$('#bkpv').hidden=false;
- $('#bkr').textContent=c.full?'Restaurar cópia completa':'Substituir tudo';$('#bkm').textContent=c.full?'Mesclar com o atual':'Mesclar (recomendado)';
+ $('#bkr').textContent=c.full?'Restaurar cópia completa':'Substituir histórico';$('#bkm').textContent=c.full?'Mesclar com o atual':'Mesclar (recomendado)';
  $('#bkpvhint').textContent=c.full?'Restaurar repõe matérias, revisões, desempenho, cronômetro e configurações do backup. Mesclar combina o progresso e mantém as configurações atuais.':'Mesclar junta o backup com o que você já tem aqui, sem apagar nada. Substituir troca o histórico pelo do backup.';
  const tm=c.state.tm&&Math.floor(c.state.tm.acc||0),details=c.full?`Backup completo: inclui desempenho, cronômetro${tm!==undefined?' ('+hms(tm)+')':''} e configurações. `:'';
  $('#bkpvt').textContent=`${details}${Object.keys(c.state.done).length} tópicos concluídos, ${Object.keys(c.state.log).length} dias com tempo registrado e ${Object.keys(c.state.tk).length} tarefas de questões ou simulados.`;bm('')}
