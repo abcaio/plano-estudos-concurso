@@ -444,11 +444,12 @@ async function syncAuthAction(action){
  $('#syncin').disabled=true;$('#syncup').disabled=true;
  try{
   const result=action==='signup'?await syncClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname}}):await syncClient.auth.signInWithPassword({email,password});
+  $('#syncpassword').value='';
   if(result.error)throw result.error;
   if(action==='signup'&&!result.data.session)setSyncStatus('Confira seu e-mail para confirmar a conta. Depois, entre aqui com a mesma senha.');
   else if(result.data.session)await connectSyncUser(result.data.session.user);
  }catch(error){setSyncStatus(action==='signup'?'Não consegui criar a conta. Confira o e-mail e use uma senha de pelo menos 6 caracteres.':'Não consegui entrar. Confira o e-mail e a senha.',true)}
- finally{$('#syncin').disabled=false;$('#syncup').disabled=false}
+ finally{$('#syncpassword').value='';$('#syncin').disabled=false;$('#syncup').disabled=false}
 }
 $('#syncin').onclick=()=>syncAuthAction('signin');$('#syncup').onclick=()=>syncAuthAction('signup');$('#syncout').onclick=()=>{if(syncClient)syncClient.auth.signOut()};
 initCloudSync();
