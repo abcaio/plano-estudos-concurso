@@ -278,7 +278,7 @@ function render(){
     if(st==='due')due.push({k,j,t,m:m.n,dd});
     return `<button class="ch ${st}" ${(!ok&&today<dd)?'disabled':''} data-a="rev" data-k="${k}" data-i="${j}" title="${REV[j]} em ${fmt(dd)}">${j+1}ª${ok?' ✓':''}</button>`}).join('');
    return `<div class="t ${e?'dn':''}"><button class="ck ${e?'on':''}" data-a="st" data-k="${k}" aria-label="Estudado">${e?'✓':''}</button><span class="n"><span class="lbl">${pos+1}.</span> ${t}</span><span class="rv">${ch?'<span class="lbl" style="align-self:center">rev.</span>'+ch:''}</span></div>`}).join('');
-  return `<details data-id="${m.id}" ${open[m.id]!==false?'open':''}><summary><div class="sh"><b style="color:${m.c}">${m.n}</b><span class="tag">${d}/${m.t.length}</span></div></summary>${rows}</details>`}).join('');
+  return `<details data-id="${m.id}" ${open[m.id]===true?'open':''}><summary><div class="sh"><b style="color:${m.c}">${m.n}</b><span class="tag">${d}/${m.t.length}</span></div></summary>${rows}</details>`}).join('');
  $('#list').innerHTML=html;$('#mat').innerHTML='<h2>Progresso por matéria</h2>'+mats;
  const days=diff(today,S.exam);
  $('#dias').textContent=days>=0?days:'—';
