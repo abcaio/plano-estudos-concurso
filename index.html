@@ -28,6 +28,8 @@ summary{cursor:pointer;padding:14px 16px;list-style:none}summary::-webkit-detail
 .tag{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--bd);color:var(--mu)}
 .t{display:flex;align-items:center;gap:10px;padding:9px 16px;border-top:1px solid var(--bd)}
 .t span.n{flex:1}.t.dn span.n{color:var(--mu)}
+.copy-topic{cursor:copy;touch-action:manipulation}.copy-topic::after{content:' ⧉';font-size:.85em;opacity:.55}
+#copytoast{position:fixed;z-index:100;top:calc(18px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:8px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);box-shadow:0 4px 18px rgba(0,0,0,.22);font-size:13px;pointer-events:none}
 .ck{width:22px;height:22px;border-radius:7px;border:2px solid var(--bd);background:none;cursor:pointer;flex:none;color:#fff;font-size:13px;line-height:1}
 .ck.on{background:var(--ok);border-color:var(--ok)}
 .rv{display:flex;gap:4px}
@@ -255,9 +257,9 @@ function cal(){
  else if(left<0)dt2+='<div class="rr">Esta data é depois da prova.</div>';
  else{
   if(x.r.length){dt2+='<div class="rr" style="margin-top:6px"><b>↻ Revisões do dia</b> · releia o resumo e faça de 5 a 10 questões de cada</div>';
-   x.r.slice().sort((a,b)=>a.m.id<b.m.id?-1:1).forEach(r=>{dt2+=`<div class="ti">${r.k?`<button class="ck ${r.done?'on':''}" data-a="rev" data-k="${r.k}" data-i="${r.r}" data-day="${selDay}" aria-label="${r.done?'Desmarcar revisão':'Marcar revisão como feita'}">${r.done?'✓':''}</button>`:'<span style="width:18px;flex:none;text-align:center;color:var(--mu)">○</span>'}<span style="flex:1;color:${r.m.c}">${REV[r.r]}: ${r.t}${r.done?' <i class="lbl">(feita)</i>':r.late?' <i class="lbl">(atrasada)</i>':r.k?'':' <i class="lbl">(prevista)</i>'}</span>${r.k&&!r.done&&add(today,1)!==selDay&&diff(add(today,1),ex)>=1?`<button class="ch" data-a="rpin" data-k="${r.k}" data-i="${r.r}" data-day="${add(today,1)}">📌 estudar amanhã</button>`:''}</div>`})}
+   x.r.slice().sort((a,b)=>a.m.id<b.m.id?-1:1).forEach(r=>{dt2+=`<div class="ti">${r.k?`<button class="ck ${r.done?'on':''}" data-a="rev" data-k="${r.k}" data-i="${r.r}" data-day="${selDay}" aria-label="${r.done?'Desmarcar revisão':'Marcar revisão como feita'}">${r.done?'✓':''}</button>`:'<span style="width:18px;flex:none;text-align:center;color:var(--mu)">○</span>'}<span class="copy-topic" data-copy="${REV[r.r]}: ${r.t}" title="Toque para copiar o nome do tópico" style="flex:1;color:${r.m.c}">${REV[r.r]}: ${r.t}${r.done?' <i class="lbl">(feita)</i>':r.late?' <i class="lbl">(atrasada)</i>':r.k?'':' <i class="lbl">(prevista)</i>'}</span>${r.k&&!r.done&&add(today,1)!==selDay&&diff(add(today,1),ex)>=1?`<button class="ch" data-a="rpin" data-k="${r.k}" data-i="${r.r}" data-day="${add(today,1)}">📌 estudar amanhã</button>`:''}</div>`})}
   if(x.n.length)dt2+='<div class="rr" style="margin-top:6px"><b>📖 Estudo do dia</b></div>';
-  dt2+=x.n.map(a=>`<div class="ti"><button class="ck ${S.done[a.k]?'on':''}" data-a="st" data-k="${a.k}" data-day="${selDay}">${S.done[a.k]?'✓':''}</button><span style="flex:1;color:${a.m.c}">${a.t}</span>${S.done[a.k]||left<=0?'':selDay===today?(diff(add(today,1),ex)>=1?`<button class="ch" data-a="pin" data-k="${a.k}" data-day="${add(today,1)}">📌 estudar amanhã</button>`:''): `<button class="ch" data-a="pin" data-k="${a.k}" data-day="${today}">📌 estudar hoje</button>`}</div>`).join('');
+  dt2+=x.n.map(a=>`<div class="ti"><button class="ck ${S.done[a.k]?'on':''}" data-a="st" data-k="${a.k}" data-day="${selDay}">${S.done[a.k]?'✓':''}</button><span class="copy-topic" data-copy="${a.t}" title="Toque para copiar o nome do tópico" style="flex:1;color:${a.m.c}">${a.t}</span>${S.done[a.k]||left<=0?'':selDay===today?(diff(add(today,1),ex)>=1?`<button class="ch" data-a="pin" data-k="${a.k}" data-day="${add(today,1)}">📌 estudar amanhã</button>`:''): `<button class="ch" data-a="pin" data-k="${a.k}" data-day="${today}">📌 estudar hoje</button>`}</div>`).join('');
   if(left<=7)dt2+=`<div class="fin">🎯 ${F[left-1]}</div>`;
   if(!x.n.length&&!x.r.length&&left>7)dt2+='<div class="rr">Dia livre: consolide resumos e releia seu caderno de erros.</div>';
   const we=[0,6].includes(dt(selDay).getDay()),tk=(id,txt)=>`<div class="ti" style="margin-top:4px"><button class="ck ${S.tk&&S.tk[id]?'on':''}" data-a="tk" data-k="${id}">${S.tk&&S.tk[id]?'✓':''}</button><span>${txt}</span></div>`;
@@ -277,7 +279,7 @@ function render(){
    if(e)ch=IV.map((v,j)=>{const dd=add(e.d,v);const ok=e.r[j];const st=ok?'ok':(today>=dd?'due':'');
     if(st==='due')due.push({k,j,t,m:m.n,dd});
     return `<button class="ch ${st}" ${(!ok&&today<dd)?'disabled':''} data-a="rev" data-k="${k}" data-i="${j}" title="${REV[j]} em ${fmt(dd)}">${j+1}ª${ok?' ✓':''}</button>`}).join('');
-   return `<div class="t ${e?'dn':''}"><button class="ck ${e?'on':''}" data-a="st" data-k="${k}" aria-label="Estudado">${e?'✓':''}</button><span class="n"><span class="lbl">${pos+1}.</span> ${t}</span><span class="rv">${ch?'<span class="lbl" style="align-self:center">rev.</span>'+ch:''}</span></div>`}).join('');
+   return `<div class="t ${e?'dn':''}"><button class="ck ${e?'on':''}" data-a="st" data-k="${k}" aria-label="Estudado">${e?'✓':''}</button><span class="n copy-topic" data-copy="${t}" title="Toque para copiar o nome do tópico"><span class="lbl">${pos+1}.</span> ${t}</span><span class="rv">${ch?'<span class="lbl" style="align-self:center">rev.</span>'+ch:''}</span></div>`}).join('');
   return `<details data-id="${m.id}" ${open[m.id]===true?'open':''}><summary><div class="sh"><b style="color:${m.c}">${m.n}</b><span class="tag">${d}/${m.t.length}</span></div></summary>${rows}</details>`}).join('');
  $('#list').innerHTML=html;$('#mat').innerHTML='<h2>Progresso por matéria</h2>'+mats;
  const days=diff(today,S.exam);
@@ -290,6 +292,18 @@ function render(){
  $('#metal').textContent=rem?'tópicos novos por dia':'conteúdo concluído!';
  $('#exam').value=S.exam;cal();side();perf();
 }
+let copyToastTimer=0;
+function showCopyToast(message){
+ let toast=$('#copytoast');if(!toast){toast=document.createElement('div');toast.id='copytoast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.appendChild(toast)}
+ toast.textContent=message;clearTimeout(copyToastTimer);copyToastTimer=setTimeout(()=>toast.remove(),1700);
+}
+async function copyTopicName(name){
+ let copied=false;
+ try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(name);copied=true}}catch(e){}
+ if(!copied){const field=document.createElement('textarea');field.value=name;field.setAttribute('readonly','');field.style.position='fixed';field.style.left='0';field.style.top='0';field.style.opacity='0';document.body.appendChild(field);field.focus();field.select();try{copied=document.execCommand('copy')}catch(e){}field.remove()}
+ showCopyToast(copied?'Nome copiado':'Não consegui copiar. Toque e segure o nome para copiar.');
+}
+document.addEventListener('click',e=>{const topic=e.target.closest('[data-copy]');if(topic)copyTopicName(topic.dataset.copy)});
 document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;
  const k=b.dataset.k;
