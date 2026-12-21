@@ -38,6 +38,7 @@ summary{cursor:pointer;padding:14px 16px;list-style:none}summary::-webkit-detail
 .rl{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--bd)}.rl>div:first-child{flex:1;min-width:0}
 .rl:first-of-type{border-top:0}
 .how{color:var(--mu);font-size:13px}
+.sync-fields{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.sync-fields input{flex:1;min-width:170px;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:7px 9px}#syncstatus{font-size:13px}
 .dy{display:flex;gap:12px;padding:10px 16px;border-top:1px solid var(--bd)}
 .dy.tdy{background:color-mix(in srgb,var(--ac) 10%,transparent)}
 .dd{width:52px;flex:none;font-size:12px;color:var(--mu);line-height:1.3}.dd b{color:var(--tx);font-size:13px;text-transform:uppercase}
@@ -103,6 +104,17 @@ svg.cs{width:100%;height:auto}svg.cs text{font:11px system-ui,sans-serif;fill:va
 <h1>Plano de Estudos 📚</h1>
 <p class="sub">Fiscal de Atividades Urbanas · Contagem</p>
 
+<div class="card how" id="syncbox">
+ <h2>☁️ Sincronização entre aparelhos</h2>
+ <div id="syncstatus" role="status" aria-live="polite">Sincronização na nuvem ainda não configurada.</div>
+ <div class="sync-fields" id="syncfields">
+  <input type="email" id="syncemail" autocomplete="username" placeholder="Seu e-mail" aria-label="E-mail da sincronização">
+  <input type="password" id="syncpassword" autocomplete="current-password" placeholder="Senha da sincronização" aria-label="Senha da sincronização">
+  <button class="ch" id="syncin">Entrar</button><button class="ch" id="syncup">Criar conta</button><button class="ch" id="syncout" hidden>Sair</button>
+ </div>
+ <div class="lbl" id="synchelp">Depois de configurar a nuvem, use a mesma conta em cada aparelho. O primeiro acesso inicia a cópia compartilhada.</div>
+</div>
+
 <div class="card grid">
  <div><div class="big" id="dias">–</div><div class="lbl">dias até a prova</div><div style="margin-top:6px"><input type="date" id="exam" aria-label="Data da prova"></div></div>
  <div><div class="big" id="pct">0%</div><div class="lbl">conteúdo estudado</div></div>
@@ -141,6 +153,8 @@ svg.cs{width:100%;height:auto}svg.cs text{font:11px system-ui,sans-serif;fill:va
 </div>
 <div id="vperf" hidden></div>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./sync-config.js"></script>
 <script>
 const IV=[1,3,7,14];
 const D=[
@@ -162,7 +176,9 @@ const brasiliaDate=date=>{
 let today=brasiliaDate(new Date());
 let S={exam:add(today,30),done:{}};
 try{const r=localStorage.getItem('plano-fiscal');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-const save=()=>{try{localStorage.setItem('plano-fiscal',JSON.stringify(S))}catch(e){}};
+let syncClient=null,syncUser=null,syncChannel=null,syncSaveTimer=0,syncApplying=false,syncReady=false,syncConnecting='',syncLastJson='',syncQueue=Promise.resolve();
+function queueCloudSave(){if(syncApplying||!syncReady||!syncUser||!syncClient)return;clearTimeout(syncSaveTimer);syncSaveTimer=setTimeout(()=>syncPushState(false),450)}
+const save=()=>{try{localStorage.setItem('plano-fiscal',JSON.stringify(S))}catch(e){}queueCloudSave()};
 S.log=S.log||{};S.lap=S.lap||{};S.tm=S.tm||{st:'idle',t0:0,acc:0};S.pm=S.pm||{on:true,ph:'focus',n:0,long:20,end:0,left:1500,run:false};
 S.pin=S.pin||{};S.rpin=S.rpin||{};
 if(!S.seeded){['esp-0','esp-1','por-1','por-4','por-5'].forEach(k=>{if(!S.done[k])S.done[k]={d:today,r:[0,0,0,0]}});S.seeded=1;save()}
@@ -363,6 +379,79 @@ $('#bkp').onclick=()=>{$('#bkt').hidden=!$('#bkt').hidden};
 $('#bkl').onclick=()=>{const v=$('#bktx').value.trim();if(!v){bm('Cole o código do backup primeiro.',1);return}parseBk(v)};
 $('#im').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>parseBk(String(r.result));r.onerror=()=>bm('Não consegui ler o arquivo.',1);r.readAsText(f)};
 $('#bkm').onclick=()=>applyBk('merge');$('#bkr').onclick=()=>applyBk('replace');$('#bkx').onclick=()=>{PEND=null;$('#bkpv').hidden=true;bm('Importação cancelada.')};
+function setSyncStatus(message,error){$('#syncstatus').textContent=message;$('#syncstatus').style.color=error?'#dc2626':'var(--mu)'}
+function syncControls(user){
+ const logged=!!user;$('#syncemail').hidden=logged;$('#syncpassword').hidden=logged;$('#syncin').hidden=logged;$('#syncup').hidden=logged;$('#syncout').hidden=!logged;
+ $('#synchelp').textContent=logged?`Conta conectada: ${user.email||'usuário'}. Use essa mesma conta nos outros aparelhos.`:'Entre ou crie sua conta e use os mesmos dados em cada aparelho.'
+}
+function applyCloudState(data){
+ const c=clean({_v:3,state:data,ui:{view,calM,selDay,open}});if(!c)return false;
+ const nextJson=JSON.stringify(c.state);if(nextJson===JSON.stringify(S)){syncLastJson=nextJson;return true}
+ clearTimeout(syncSaveTimer);syncApplying=true;S=c.state;save();syncApplying=false;syncLastJson=nextJson;render();return true
+}
+async function syncPushState(force){
+ if(!syncReady||!syncUser||!syncClient)return;
+ syncQueue=syncQueue.catch(()=>{}).then(async()=>{
+  if(!syncReady||!syncUser||!syncClient)return;
+  const state=JSON.parse(JSON.stringify(S)),json=JSON.stringify(state);if(!force&&json===syncLastJson)return;
+  const {error}=await syncClient.from('study_state').upsert({user_id:syncUser.id,state,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  if(error){setSyncStatus('Não consegui sincronizar agora. Verifique a conexão e tente novamente.',true);return}
+  syncLastJson=json;setSyncStatus('Sincronizado na nuvem agora.');
+ }).catch(()=>setSyncStatus('Não consegui sincronizar agora. Verifique a conexão e tente novamente.',true));
+ return syncQueue
+}
+async function connectSyncUser(user){
+ if(!syncClient||!user)return;
+ if(syncUser&&syncUser.id===user.id&&syncReady){syncControls(user);return}
+ if(syncConnecting===user.id)return;
+ syncConnecting=user.id;syncUser=user;syncReady=false;syncControls(user);setSyncStatus('Conectando e buscando o progresso compartilhado…');
+ try{
+  if(syncChannel){await syncClient.removeChannel(syncChannel);syncChannel=null}
+  syncChannel=syncClient.channel('study-state-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'study_state',filter:'user_id=eq.'+user.id},payload=>{
+   if(payload.new&&payload.new.state){if(applyCloudState(payload.new.state)){syncReady=true;setSyncStatus('Sincronizado na nuvem agora.')}}
+  }).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')setSyncStatus('A conexão em tempo real caiu. O site tentará sincronizar novamente.',true)});
+  const {data,error}=await syncClient.from('study_state').select('state,updated_at').eq('user_id',user.id).maybeSingle();
+  if(error)throw error;
+  syncReady=true;
+  if(data&&data.state){if(!applyCloudState(data.state))throw new Error('O progresso salvo na nuvem está inválido.');setSyncStatus('Progresso da nuvem carregado. As mudanças serão sincronizadas automaticamente.')}
+  else await syncPushState(true);
+ }catch(error){syncReady=false;setSyncStatus('Não consegui acessar o armazenamento da nuvem. Confira a configuração e a tabela study_state.',true)}
+ finally{syncConnecting=''}
+}
+async function disconnectSync(){
+ syncReady=false;syncUser=null;syncLastJson='';clearTimeout(syncSaveTimer);
+ if(syncChannel&&syncClient){await syncClient.removeChannel(syncChannel);syncChannel=null}
+ syncControls(null);setSyncStatus('Desconectado da nuvem. Este aparelho continuará salvando localmente.');
+}
+async function initCloudSync(){
+ const cfg=window.PLAN_SYNC_CONFIG||{},url=String(cfg.supabaseUrl||'').trim(),key=String(cfg.supabaseAnonKey||'').trim();
+ if(!url||!key){$('#syncfields').hidden=true;setSyncStatus('Sincronização na nuvem ainda não configurada.');$('#synchelp').textContent='É necessário conectar um banco Supabase para compartilhar o progresso entre aparelhos.';return}
+ if(!window.supabase||typeof window.supabase.createClient!=='function'){$('#syncfields').hidden=true;setSyncStatus('Não consegui carregar o serviço de sincronização. Recarregue a página quando estiver conectado.',true);return}
+ syncClient=window.supabase.createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});$('#syncfields').hidden=false;
+ syncClient.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_IN'&&session&&session.user)setTimeout(()=>connectSyncUser(session.user),0);
+  if(event==='SIGNED_OUT')setTimeout(()=>disconnectSync(),0);
+ });
+ const {data,error}=await syncClient.auth.getSession();
+ if(error){setSyncStatus('Não consegui verificar a sessão da nuvem.',true);return}
+ if(data.session&&data.session.user)await connectSyncUser(data.session.user);
+ else{syncControls(null);setSyncStatus('Entre para sincronizar seu progresso com os outros aparelhos.')}
+}
+async function syncAuthAction(action){
+ if(!syncClient){setSyncStatus('A sincronização ainda não foi configurada.',true);return}
+ const email=$('#syncemail').value.trim(),password=$('#syncpassword').value;
+ if(!email||!password){setSyncStatus('Informe seu e-mail e a senha da conta de sincronização.',true);return}
+ $('#syncin').disabled=true;$('#syncup').disabled=true;
+ try{
+  const result=action==='signup'?await syncClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname}}):await syncClient.auth.signInWithPassword({email,password});
+  if(result.error)throw result.error;
+  if(action==='signup'&&!result.data.session)setSyncStatus('Confira seu e-mail para confirmar a conta. Depois, entre aqui com a mesma senha.');
+  else if(result.data.session)await connectSyncUser(result.data.session.user);
+ }catch(error){setSyncStatus(action==='signup'?'Não consegui criar a conta. Confira o e-mail e use uma senha de pelo menos 6 caracteres.':'Não consegui entrar. Confira o e-mail e a senha.',true)}
+ finally{$('#syncin').disabled=false;$('#syncup').disabled=false}
+}
+$('#syncin').onclick=()=>syncAuthAction('signin');$('#syncup').onclick=()=>syncAuthAction('signup');$('#syncout').onclick=()=>{if(syncClient)syncClient.auth.signOut()};
+initCloudSync();
 const Q=["Um tópico por vez, um dia por vez: assim se passa em concurso.","Constância vence talento quando o talento não estuda.","Hoje você estuda, no dia da prova você colhe.","Quem estuda hoje o que os outros adiam passa amanhã.","Não precisa ser perfeito, precisa ser constante.","A vaga é de quem não desistiu na semana mais difícil.","Cansou? Descanse, mas não desista.","Cada página lida é uma questão a menos errada.","Disciplina é fazer mesmo sem vontade.","Seu futuro agradece cada hora de estudo de hoje.","Foque no processo, o resultado vem junto.","Você já começou, e isso já é metade do caminho.","Pequenos avanços diários viram grandes aprovações.","O que você estuda hoje é o que você acerta na prova.","Mais um dia, mais um passo rumo à posse.","Tem alguém passando com uma rotina igual à sua. Continue.","Revisar é o que transforma estudo em memória.","Não é sorte, é preparo.","A prova é um dia; o preparo é o que você faz agora.","Respire fundo e volte ao caderno: você consegue.","Quem persiste, aprova.","Hoje é dia de somar pontos para a sua aprovação.","Erros nos simulados hoje são acertos na prova.","Seu esforço de agora é o orgulho do seu futuro.","Uma questão de cada vez, um dia de cada vez.","Não compare seu começo com o meio de ninguém.","O cansaço passa, a aprovação fica.","Vale a pena cada minuto dedicado ao seu sonho.","Quem tem um objetivo claro encontra tempo para estudar.","Você não está atrasado, está no seu ritmo. Continue.","Estude como quem já tem a vaga garantida.","Foco total por 50 minutos: o resto espera.","A aprovação é construída em dias comuns como hoje.","Menos desculpas, mais questões resolvidas.","Se fosse fácil, qualquer um passaria. Você vai.","Cada revisão fortalece o que você já aprendeu.","Hoje você está mais preparado do que ontem.","Sonhe grande e estude em dobro.","Confie no processo e no seu plano.","Boas notas começam com bons hábitos.","O melhor momento para estudar é agora.","Desistir não é opção quando o sonho é grande.","Sua dedicação de hoje tem endereço: a posse.","Estudar é investir em você mesmo.","Tropeçou num assunto? Releia, refaça, avance.","Quem revisa não esquece.","Seja hoje a pessoa que a aprovação exige.","O esforço é temporário, a conquista é para a vida.","Você já superou dias difíceis, mais um não vai te parar.","Mantenha o ritmo: a reta final é de quem não parou.","Hoje é um bom dia para fazer o seu melhor.","Um pouco todo dia vale mais que muito de vez em quando.","Seu nome na lista de aprovados começa nesta sessão de estudo.","Nada substitui a prática: resolva questões.","Continue, você está mais perto do que imagina.","Concentração agora, comemoração depois.","Transforme a ansiedade em estudo.","A vaga tem o seu nome, vá buscar.","Quem estuda com propósito aprende mais rápido.","Dê seu melhor hoje e durma em paz.","Grandes conquistas pedem pequenos esforços repetidos.","Não pare agora: o hábito que você criou está funcionando.","Uma sessão de estudo hoje alivia a ansiedade de amanhã.","Respeite seu descanso, mas honre seu compromisso.","Acredite no seu potencial: você aprende rápido.","A diferença entre sonhar e conquistar é o estudo diário.","Faça hoje o que o você do futuro vai agradecer.","Seus resultados são consequência da sua rotina.","Cada tópico concluído é uma vitória. Celebre.","Siga firme: Contagem espera por você."];
 const PA=['Cada tópico estudado','Cada revisão feita','Cada questão resolvida','Cada hora de foco','Cada página lida','Cada erro corrigido','Cada dia de constância','Cada resumo revisado','Cada simulado feito','Cada pequeno esforço'];
 const PB=['aproxima você da sua aprovação.','vale mais do que o desânimo de hoje.','constrói a vaga que será sua.','pesa a seu favor no dia da prova.','é um passo que ninguém tira de você.','prova que você é capaz.','vira confiança na hora da prova.','mantém seu sonho de pé.','transforma esforço em resultado.','te deixa um dia mais preparado.'];
