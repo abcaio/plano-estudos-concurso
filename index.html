@@ -592,7 +592,7 @@ function perf(){
  else fc='Conclua alguns tópicos para ver a previsão de término.';
  const st=[[dur(total),'tempo total estudado'],[dur(avgS),'média por dia estudado'],[dur(avgA),'média por dia (desde o 1º registro)'],[dur(best),'melhor dia'],[act.length,'dias estudados'],[sk+' 🔥','dias seguidos'],[tt+' de '+tot,'tópicos concluídos'],[act.length?(tt/act.length).toFixed(1):'–','tópicos por dia estudado'],[tn?dur(ts/tn):'–','tempo médio por tópico'],[qs,'questões resolvidas'],[sims,'simulados feitos']];
  const w=Array(7).fill(0),wc=Array(7).fill(0);act.forEach(d=>{const k=dt(d).getDay();w[k]+=sec2(d)/60;wc[k]++});
- const mf=v=>v>=60?(v/60).toFixed(1).replace('.0','')+'h':v+'m';
+ const mf=v=>{const mins=Math.max(0,Math.round(v)),hours=Math.floor(mins/60),rest=mins%60;return hours?(rest?`${hours}h${String(rest).padStart(2,'0')}`:`${hours}h`):`${mins}m`};
  const sub=D.map(m=>{const b=bs[m.id],pc=Math.round(b.n/m.t.length*100);return `<div style="margin-bottom:12px"><div class="sh"><b style="color:${m.c}">${m.n}</b><span class="tag">${b.n}/${m.t.length} · ${b.c?dur(b.s/b.c)+' por tópico':'sem tempo registrado'}</span></div><div class="bar"><i style="width:${pc}%;background:${m.c}"></i></div></div>`}).join('');
  $('#vperf').innerHTML=`<h1>Desempenho 📊</h1><p class="sub">Seus números de estudo até hoje</p>
  <div class="card grid">${st.map(x=>`<div><div class="big" style="font-size:24px">${x[0]}</div><div class="lbl">${x[1]}</div></div>`).join('')}</div>
