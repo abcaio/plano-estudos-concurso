@@ -74,6 +74,8 @@ select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--
 #fl{position:fixed;inset:0;pointer-events:none;z-index:58;animation:fl .9s ease-in-out 4}@keyframes fl{50%{box-shadow:inset 0 0 0 14px var(--due)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 svg.cs{width:100%;height:auto}svg.cs text{font:11px system-ui,sans-serif;fill:var(--tx)}svg.cs text.ax{fill:var(--mu)}
+svg.cs .time-hit{fill:transparent;pointer-events:all;cursor:pointer}svg.cs .time-hit:focus{outline:none}svg.cs .time-hit:focus-visible{stroke:var(--due);stroke-width:2}
+.te-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0;text-align:left}.te-fields label{display:flex;flex-direction:column;gap:5px;color:var(--mu);font-size:13px}.te-fields input{width:100%;font:inherit;font-size:18px;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px}.te-message{min-height:36px;text-align:left}
 .how ul{margin:8px 0 0;padding-left:20px}.how li{margin-bottom:8px}
 .mo{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));z-index:50}
 .mb{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:20px;padding:26px 22px 20px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -544,14 +546,35 @@ $('#smin').onclick=()=>{S.smin=!S.smin;save();side()};
 try{const wk=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(1),1000)'])));wk.onmessage=()=>tick();wk.onerror=()=>setInterval(tick,1000)}catch(e){setInterval(tick,1000)}
 document.addEventListener('visibilitychange',tick);
 document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll('.tb').forEach(x=>x.classList.toggle('on',x===b));$('#vplan').hidden=view!=='plan';$('#vperf').hidden=view!=='perf';perf();window.scrollTo(0,0)});
-function bars(v,lb,f,col,avg,al){
+function bars(v,lb,f,col,avg,al,dates=null){
  const W=640,H=180,pl=8,pb=22,pt=18,n=v.length,mx=Math.max(1,...v,avg||0),bw=(W-pl*2)/n;let g='';
  v.forEach((x,i)=>{const h=(H-pb-pt)*x/mx,px=pl+i*bw+bw*.15,y=H-pb-h;
   g+=`<rect x="${px}" y="${y}" width="${bw*.7}" height="${x?Math.max(h,2):0}" rx="4" style="fill:${col}"/>`;
   if(x)g+=`<text x="${px+bw*.35}" y="${y-4}" text-anchor="middle">${f(x)}</text>`;
+  if(Array.isArray(dates)){const day=dates[i],date=dt(day).toLocaleDateString('pt-BR'),minutes=Math.max(0,Math.round(x)),value=minutes>=60?`${Math.floor(minutes/60)} horas e ${minutes%60} minutos`:`${minutes} minutos`;g+=`<rect class="time-hit" x="${pl+i*bw}" y="${pt}" width="${bw}" height="${H-pb-pt}" data-time-day="${day}" role="button" tabindex="0" aria-label="Editar tempo de estudo de ${date}: ${value}"/>`}
   g+=`<text class="ax" x="${px+bw*.35}" y="${H-6}" text-anchor="middle">${lb[i]}</text>`});
  if(avg){const y=H-pb-(H-pb-pt)*avg/mx;g+=`<line x1="${pl}" x2="${W-pl}" y1="${y}" y2="${y}" stroke-dasharray="4 4" style="stroke:var(--due)"/><text x="${W-pl}" y="${y-4}" text-anchor="end" style="fill:var(--due)">${al}</text>`}
  return `<svg class="cs" viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`}
+function openStudyTimeEditor(day){
+ const totalMinutes=Math.max(0,Math.round(sec2(day)/60)),hasCurrentTimer=day===today&&elapsed()>0;
+ const overlay=document.createElement('div');overlay.className='mo';overlay.id='time-editor';overlay.setAttribute('role','presentation');
+ overlay.innerHTML=`<div class="mb" role="dialog" aria-modal="true" aria-labelledby="time-editor-title"><h2 id="time-editor-title">Editar tempo · ${fmt(day)}</h2><div class="how">Informe o total estudado neste dia.</div><div class="te-fields"><label>Horas<input id="te-hours" type="number" min="0" max="999" step="1" inputmode="numeric" value="${Math.floor(totalMinutes/60)}"></label><label>Minutos<input id="te-minutes" type="number" min="0" max="59" step="1" inputmode="numeric" value="${totalMinutes%60}"></label></div><div class="how te-message" id="te-message">${hasCurrentTimer?'Ao salvar o dia de hoje, o cronômetro atual será encerrado e reiniciado.':''}</div><div class="mr"><button class="bt p" id="te-save">Salvar tempo</button><button class="bt" id="te-cancel">Cancelar</button></div></div>`;
+ document.body.appendChild(overlay);
+ const close=()=>overlay.remove(),hours=$('#te-hours'),mins=$('#te-minutes'),message=$('#te-message');
+ $('#te-cancel').onclick=close;
+ $('#te-save').onclick=()=>{
+  const h=Number(hours.value),m=Number(mins.value);
+  if(!Number.isInteger(h)||h<0||h>999||!Number.isInteger(m)||m<0||m>59){message.textContent='Use horas inteiras e minutos entre 0 e 59.';message.style.color='#dc2626';return}
+  const seconds=(h*60+m)*60;
+  if(seconds)S.log[day]={...(S.log[day]||{}),sec:seconds};else delete S.log[day];
+  if(day===today){S.tm={st:'idle',t0:0,acc:0};S.lap[day]=seconds;if(S.pm?.run){S.pm.run=false;S.pm.ph='focus';S.pm.n=0;S.pm.left=1500;S.pm.end=0}}
+  save();close();side();perf();
+ };
+ overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+ overlay.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.target.dataset.timeDay&&['Enter',' '].includes(e.key)){e.preventDefault();openStudyTimeEditor(e.target.dataset.timeDay)}});
+ hours.focus();hours.select();
+}
+function bindTimeBars(){document.querySelectorAll('[data-time-day]').forEach(bar=>{bar.addEventListener('click',()=>openStudyTimeEditor(bar.dataset.timeDay));bar.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openStudyTimeEditor(bar.dataset.timeDay)}})})}
 function perf(){
  if(view!=='perf')return;
  const L=[];for(let i=13;i>=0;i--)L.push(add(today,-i));
@@ -574,11 +597,12 @@ function perf(){
  $('#vperf').innerHTML=`<h1>Desempenho 📊</h1><p class="sub">Seus números de estudo até hoje</p>
  <div class="card grid">${st.map(x=>`<div><div class="big" style="font-size:24px">${x[0]}</div><div class="lbl">${x[1]}</div></div>`).join('')}</div>
  <div class="card"><h2>🎯 Previsão de término</h2><div>${fc}</div></div>
- <div class="card"><h2>Tempo de estudo por dia (últimos 14 dias)</h2>${bars(L.map(d=>Math.round(sec2(d)/60)),L.map(d=>d.slice(8)),mf,'var(--ac)',Math.round(avgS/60),'média')}</div>
+ <div class="card"><h2>Tempo de estudo por dia (últimos 14 dias)</h2>${bars(L.map(d=>Math.round(sec2(d)/60)),L.map(d=>d.slice(8)),mf,'var(--ac)',Math.round(avgS/60),'média',L)}<div class="lbl">Toque em uma barra para ajustar as horas e os minutos registrados naquele dia.</div></div>
  <div class="card"><h2>Tópicos concluídos por dia (últimos 14 dias)</h2>${bars(L.map(d=>dn[d]||0),L.map(d=>d.slice(8)),String,'var(--ok)',META,'meta')}</div>
  <div class="card"><h2>Tempo médio por dia da semana</h2>${bars(w.map((v,i)=>wc[i]?Math.round(v/wc[i]):0),WD,mf,'var(--due)',0,'')}</div>
  <div class="card"><h2>Progresso por matéria</h2>${sub}</div>
  <div class="card how">O tempo só é contado enquanto o cronômetro do painel lateral está ligado. O tempo por tópico é o intervalo entre um tópico concluído e o seguinte no mesmo dia.</div>`;
+ bindTimeBars();
 }
 let AC=null;
 function au(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
